@@ -120,6 +120,7 @@ h1 small{display:block;font-size:19px;color:var(--ink)}
 .gbadge[hidden],.mc-count [hidden]{display:none}
 .mc-count{margin-top:8px;font-size:13px;font-weight:900;color:#1b1b1b}
 .mc-count b{color:#d8261b;font-variant-numeric:tabular-nums}
+.mc-count b a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .bump{animation:bump .5s ease}
 @keyframes bump{40%{transform:scale(1.25)}}
 .mc-foot{margin-top:6px;font-size:11px;font-weight:900;color:#6b4a2b}
@@ -613,7 +614,7 @@ function contacts() {
           it.hit = true; it.punchT = 0.5;
           c.vx = Math.max(c.vx * 0.9, CFG.PARTNER_VX) + 4; c.vy = Math.min(48, 24 * boost()); c.ground = false;
           S.partners++; if (S.partners >= 2) unlock('bros');
-          SFX.punch(); buzz(40); cam.shake = 0.25; if (it.cat) { if (!S.helpers.includes(it.cat.name)) S.helpers.push(it.cat.name); comic(`👊 ${it.cat.name}的神隊友貓拳！`, pLine(it.cat)); } else comic('👊 神隊友貓拳！', '貓窩夥伴幫你補滿高度');
+          SFX.punch(); buzz(40); cam.shake = 0.25; if (it.cat) { if (!S.helpers.includes(it.cat)) S.helpers.push(it.cat); comic(`👊 ${it.cat.name}的神隊友貓拳！`, pLine(it.cat)); } else comic('👊 神隊友貓拳！', '貓窩夥伴幫你補滿高度');
         } break;
       case 'updraft':
         if (dx < 1.5 && c.y < 16) { c.vy = Math.min(22, c.vy + 70 / 60); c.ground = false; }
@@ -783,8 +784,17 @@ function showResult() {
   r.translate(rc.width * 0.5, rc.height * 0.92); r.scale(rc.width / 1.9, rc.width / 1.9);
   drawFatMao(r, { pose: S.cause === 'bowl' ? 'eat' : S.cause === 'box' ? 'box' : (S.cause === 'bed' || S.cause === 'lazy' || S.cause === 'world') ? 'sleep' : S.cause === 'sea' ? 'float' : 'sit', t: 0 });
   const url = location.origin + location.pathname;
-  $('rHelpRow').hidden = !S.helpers.length; $('rHelp').textContent = S.helpers.join('、');
-  const text = `我在《胖毛飛彈：蹬牆大作戰》把胖毛蹬了 ${fmtM(m)} 公尺、最高體感時速 ${Math.round(S.maxKmh)} km/h，解鎖稱號【${z.name}】！${S.helpers.length ? S.helpers.join('、') + '也出拳相挺，' : ''}胖毛${S.helpers.length ? (S.helpers.length > 1 ? '和牠們都' : '和牠都') : ''}還在日日暖暖中途貓窩等家🏠 你能蹬多遠👇 ${url}\n#胖毛飛彈 @maowo_ayi`;
+  $('rHelpRow').hidden = !S.helpers.length;
+  // 出拳相挺的貓名可以點，連到官網那隻貓的介紹頁（多導一點流量給等家的貓）
+  const hEl = $('rHelp'); hEl.textContent = '';
+  S.helpers.forEach((c, i) => {
+    if (i) hEl.append('、');
+    const a = document.createElement('a');
+    a.href = `https://catwarmhouse.org/cat/${encodeURIComponent(c.id)}.html`; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = pTag(c) + ' ↗'; hEl.append(a);
+  });
+  const hNames = S.helpers.map(c => c.name), hWait = S.helpers.filter(c => !c.note).map(c => c.name);
+  const text = `我在《胖毛飛彈：蹬牆大作戰》把胖毛蹬了 ${fmtM(m)} 公尺、最高體感時速 ${Math.round(S.maxKmh)} km/h，解鎖稱號【${z.name}】！${hNames.length ? hNames.join('、') + '也出拳相挺，' : ''}胖毛${hWait.length ? (hWait.length > 1 ? `和${hWait.join('、')}都` : `和${hWait[0]}都`) : ''}還在日日暖暖中途貓窩等家🏠 你能蹬多遠👇 ${url}\n#胖毛飛彈 @maowo_ayi`;
   $('thBtn').href = 'https://www.threads.net/intent/post?text=' + encodeURIComponent(text);
   syncWallN(); syncHud(true);
   $('hud').hidden = true; $('resultScr').hidden = false; $('resultScr').scrollTop = 0;
