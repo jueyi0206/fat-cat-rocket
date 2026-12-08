@@ -390,7 +390,7 @@ function ensureAudio() {
 /* ---------- 背景音樂：Flow Music 生的 8-bit 曲，tools/做配樂循環.py 切成無縫循環（audio/bgm.mp3＋bgm.json） ----------
    按「開始蹬牆」才開始下載（不拖慢開頁），下載完就一直循環，重開一局不會從頭。
    mp3 前後各多放 1 秒，用 loopStart／loopEnd 精準循環，所以接點聽不出來。靜音鍵一起管。 */
-const BGM_VOL = 0.28;        // 背景音樂音量（音效總音量是 0.45），壓在音效下面
+const BGM_VOL = 0.16;        // 背景音樂音量（音效總音量是 0.45），壓在音效下面
 const BGM_V = '20261208';    // 換曲子就改這個號碼，手機才不會用快取的舊檔
 const BGM = { gain: null, src: null, buf: null, meta: null, loading: false };
 function bgmStart() {

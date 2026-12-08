@@ -93,4 +93,4 @@
 
 - 曲子：Google Flow Music 生成的 8-bit 曲「Chubby Cat Launch」（可商用），原檔在 `audio/src/`（不進 git）。
 - `python tools/做配樂循環.py audio/src/<檔名>.wav [小節數]`：自動抓 BPM、找最像的頭尾、交叉淡化，產出 `audio/bgm.mp3`（48k 單聲道，用戶選的，約 320 KB）＋`audio/bgm.json`＋試聽檔。位元率可用環境變數 `BR`、`SR_OUT` 改。
-- 遊戲按「開始蹬牆」才下載音樂；Web Audio 用 loopStart／loopEnd 精準循環；音量 `BGM_VOL`；換曲子要改 `BGM_V` 版本號。
+- 遊戲按「開始蹬牆」才下載音樂；Web Audio 用 loopStart／loopEnd 精準循環；音量 `BGM_VOL`（0.28 用戶嫌大聲，改 0.16）；換曲子要改 `BGM_V` 版本號。
