@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>胖毛飛彈：蹬牆大作戰｜日日暖暖中途貓窩</title>
+<meta name="description" content="幫力大無窮的胖毛蹬牆起飛！定角度、蓄力、屁股噴氣，看牠能從貓窩飛多遠。日日暖暖中途貓窩・日暖宇宙小遊戲。">
+<meta name="theme-color" content="#ff7a2f">
+<style>
+:root{--o:#ff7a2f;--o-dk:#c9531a;--ink:#3b2414;--line:#e6d3bb;--card:#fffaf2;--soft:#8a6a50;--faint:#b29a82;
+  --top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#2a1d14;color:var(--ink);
+  font-family:"jf open 粉圓 2.1","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button,a{font:inherit;color:inherit}
+button{cursor:pointer}
+#stage{position:fixed;inset:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+/* ===== 遊戲中 HUD（HTML 疊在畫布上；本身不吃點擊，點擊會落到畫布） ===== */
+#hud{position:absolute;inset:0;pointer-events:none}
+.hud-l{position:absolute;left:calc(var(--l) + 12px);top:calc(var(--top) + 10px);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 6px rgba(0,0,0,.4)}
+#hDist{font-size:30px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+#hDist small{font-size:15px}
+#hKmh{margin-top:4px;font-size:15px;font-weight:900;font-variant-numeric:tabular-nums}
+#hKmh.hot{color:#ffe14d}
+.hud-r{position:absolute;right:calc(var(--r) + 12px);top:calc(var(--top) + 10px);display:flex;align-items:center;gap:8px;pointer-events:auto}
+#hBest{color:#fff;font-size:13px;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.55);white-space:nowrap}
+.icon{flex:none;width:40px;height:40px;padding:0;border:2px solid rgba(255,255,255,.85);border-radius:50%;background:rgba(59,36,20,.55);color:#fff;font-size:19px;line-height:1}
+#slowTag{position:absolute;left:calc(var(--l) + 12px);top:calc(var(--top) + 64px);padding:3px 10px;border-radius:999px;background:#2b7a3d;color:#fff;font-size:13px;font-weight:900}
+#slowTag[hidden]{display:none}
+#eggTest{position:fixed;right:10px;top:calc(var(--top, 0px) + 110px);z-index:30;max-height:calc(100% - 130px);overflow:auto;display:flex;flex-direction:column;gap:5px;padding:8px;border-radius:12px;background:rgba(43,30,20,.82)}
+#eggTest[hidden]{display:none}
+#eggTest.dim{opacity:.22;transition:opacity .3s}
+#eggTest.dim:hover{opacity:1}
+#eggTest b{color:#ffd23f;font-size:12px;text-align:center}
+#eggTest button{font:900 13px system-ui,sans-serif;padding:5px 9px;border-radius:8px;border:2px solid #3a2a1c;background:#fff8e6;color:#3a2a1c;cursor:pointer;text-align:left;white-space:nowrap}
+#eggTest button small{font-weight:600;opacity:.65}
+#zoneTag{position:absolute;left:50%;top:calc(var(--top) + 62px);transform:translate(-50%,-8px);padding:5px 14px;border-radius:999px;background:rgba(59,36,20,.78);color:#ffe9a8;font-size:15px;font-weight:900;white-space:nowrap;opacity:0;transition:opacity .3s,transform .3s}
+#zoneTag.on{opacity:1;transform:translate(-50%,0)}
+#prompt{position:absolute;left:50%;top:30%;transform:translateX(-50%);padding:8px 16px;border-radius:14px;background:rgba(255,250,242,.92);color:var(--ink);font-size:18px;font-weight:900;white-space:nowrap;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+#prompt[hidden]{display:none}
+#prompt b{color:var(--o-dk)}
+#meter{position:absolute;left:50%;top:calc(30% + 52px);transform:translateX(-50%);width:min(70vw,320px)}
+#meter[hidden]{display:none}
+.bar{position:relative;height:22px;border:3px solid var(--ink);border-radius:12px;background:#fff;overflow:hidden}
+#barFill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#8bd16a,#ffd23f 55%,#ff5a3c)}
+.bar i{position:absolute;top:0;bottom:0;width:2px;background:rgba(59,36,20,.35)}
+#meterTxt{margin-top:4px;text-align:center;color:#fff;font-size:16px;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+#farts{position:absolute;left:50%;bottom:calc(var(--bot) + 14px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
+#farts[hidden]{display:none}
+#fartBubbles{display:flex;gap:6px}
+#fartBubbles span{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);border:3px solid var(--ink);font-size:20px;transition:opacity .2s,transform .2s}
+#fartBubbles span.sh{background:#fff3c4;border-color:#c98a00}
+#fartBubbles span.used{opacity:.25;transform:scale(.8)}
+#fartHint{color:#fff;font-size:13px;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+
+/* ===== 漫畫風字卡 ===== */
+#cards{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center}
+.comic{grid-area:1/1;max-width:88vw;padding:16px 26px;background:#ffe14d;border:5px solid #1b1b1b;color:#d8261b;text-align:center;font-size:clamp(24px,6.5vmin,46px);font-weight:900;line-height:1.15;
+  clip-path:polygon(0 8%,6% 0,30% 5%,52% 0,76% 4%,100% 0,97% 30%,100% 58%,96% 100%,70% 95%,46% 100%,22% 94%,0 100%,4% 62%);
+  -webkit-text-stroke:1px #1b1b1b;text-shadow:3px 3px 0 #fff;animation:pop 1.6s ease-out forwards}
+.comic small{display:block;margin-top:4px;color:#1b1b1b;font-size:.42em;-webkit-text-stroke:0;text-shadow:none}
+.comic.mini{font-size:clamp(18px,4.6vmin,30px);padding:10px 18px;background:#fff;color:var(--o-dk)}
+@keyframes pop{0%{transform:scale(.2) rotate(-12deg);opacity:0}12%{transform:scale(1.12) rotate(-4deg);opacity:1}22%{transform:scale(1) rotate(-3deg)}80%{transform:scale(1) rotate(-3deg);opacity:1}100%{transform:scale(.9) rotate(-3deg);opacity:0}}
+#toasts{position:absolute;left:50%;top:calc(var(--top) + 100px);transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+.toast{padding:8px 14px;border-radius:14px;background:#2b2b2b;color:#fff;font-size:15px;font-weight:900;white-space:nowrap;box-shadow:0 4px 0 #000;animation:toast 2.6s ease forwards}
+.toast b{color:#ffe14d}
+@keyframes toast{0%{opacity:0;transform:translateY(-10px)}10%,85%{opacity:1;transform:none}100%{opacity:0}}
+
+/* ===== 共用按鈕 ===== */
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:18px;background:var(--o);color:#fff;font-size:19px;font-weight:900;text-align:center;text-decoration:none;box-shadow:0 6px 0 var(--o-dk)}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--o-dk)}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.chip{flex:none;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border:2px solid var(--line);border-radius:999px;background:var(--card);font-size:14px;font-weight:900;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.chip.follow{background:#111;border-color:#111;color:#fff}
+.cw-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:12px;font-weight:800}
+.cw-links a{color:var(--soft);text-decoration:none;white-space:nowrap}
+.row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+
+/* ===== 開始畫面、結算畫面（疊在畫布上的 HTML） ===== */
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(var(--top) + 12px) calc(var(--r) + 12px) calc(var(--bot) + 12px) calc(var(--l) + 12px);background:rgba(42,29,20,.35);overflow-y:auto}
+.ov[hidden]{display:none}
+.panel{width:min(420px,100%);margin:auto;padding:18px 16px 14px;border-radius:24px;background:var(--card);border:3px solid var(--ink);box-shadow:0 8px 0 rgba(0,0,0,.35);display:flex;flex-direction:column;gap:10px;text-align:center}
+.brand{font-size:12px;font-weight:900;color:var(--soft);letter-spacing:.05em}
+h1{margin:0;font-size:30px;line-height:1.15;font-weight:900;color:var(--o-dk)}
+h1 small{display:block;font-size:19px;color:var(--ink)}
+.lead{margin:0;font-size:14px;font-weight:700;line-height:1.55;color:var(--soft)}
+.how{margin:0;padding:10px 12px;border-radius:14px;background:#fff1de;text-align:left;font-size:14px;font-weight:800;line-height:1.7;list-style:none}
+.how b{color:var(--o-dk)}
+.rot-hint{display:none;font-size:12px;font-weight:800;color:var(--faint)}
+@media (orientation:portrait){.rot-hint{display:block}}
+.best0{font-size:14px;font-weight:900;color:var(--ink)}
+.real{font-size:13px;font-weight:800;color:var(--soft);text-decoration:none}
+.real b{color:var(--o-dk)}
+
+/* 結算迷因卡（設計成適合 Threads 截圖） */
+.meme{position:relative;padding:14px 14px 12px;border-radius:20px;background:#ffe9a8;border:4px solid #1b1b1b;box-shadow:6px 6px 0 #1b1b1b;text-align:center;overflow:hidden}
+.meme::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 38%,rgba(255,255,255,.35) 0 6deg,transparent 6deg 18deg);pointer-events:none}
+.meme>*{position:relative}
+.mc-head{display:flex;justify-content:space-between;font-size:11px;font-weight:900;color:#6b4a2b}
+.mc-lbl{margin-top:6px;font-size:12px;font-weight:900;color:#1b1b1b}
+.mc-title{margin:2px 0 4px;font-size:clamp(22px,6.4vw,28px);font-weight:900;color:#d8261b;line-height:1.15;-webkit-text-stroke:.5px #1b1b1b}
+.mc-mid{display:flex;align-items:center;justify-content:center;gap:10px}
+#rCat{width:110px;height:110px;flex:none}
+.mc-stats{text-align:left}
+#rDist{font-size:clamp(30px,9vw,40px);font-weight:900;line-height:1;color:#1b1b1b;font-variant-numeric:tabular-nums}
+#rDist small{font-size:.5em}
+#rKmh{margin-top:4px;font-size:14px;font-weight:900;color:#6b4a2b}
+.newrec{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:999px;background:#d8261b;color:#fff;font-size:13px;font-weight:900;transform:rotate(-4deg)}
+.newrec[hidden]{display:none}
+.mc-cause{margin-top:8px;padding:8px 10px;border-radius:12px;background:#fff;border:2px dashed #1b1b1b;font-size:14px;font-weight:800;line-height:1.45}
+.mc-cause b{display:block;font-size:11px;color:#d8261b}
+.mc-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:8px}
+.mc-badges:empty{display:none}
+.badge{padding:4px 9px;border-radius:999px;background:#1b1b1b;color:#ffe14d;font-size:12px;font-weight:900}
+.mc-slogan{margin-top:9px;font-size:14px;font-weight:900;line-height:1.45;color:#1b1b1b}
+.gbadge{display:inline-block;margin:0 auto;padding:5px 12px;border-radius:999px;background:#1b1b1b;color:#ffe14d;font-size:14px;font-weight:900}
+.gbadge[hidden],.mc-count [hidden]{display:none}
+.mc-count{margin-top:8px;font-size:13px;font-weight:900;color:#1b1b1b}
+.mc-count b{color:#d8261b;font-variant-numeric:tabular-nums}
+.bump{animation:bump .5s ease}
+@keyframes bump{40%{transform:scale(1.25)}}
+.mc-foot{margin-top:6px;font-size:11px;font-weight:900;color:#6b4a2b}
+
+/* ===== 成就牆 ===== */
+.modal{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:calc(var(--top) + 12px) 12px calc(var(--bot) + 12px);background:rgba(0,0,0,.55)}
+.modal[hidden]{display:none}
+.sheet{width:min(460px,100%);max-height:100%;display:flex;flex-direction:column;border-radius:22px;background:var(--card);border:3px solid var(--ink);overflow:hidden}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:2px solid var(--line);font-size:18px;font-weight:900}
+.sheet-h .icon{border-color:var(--line);background:#fff;color:var(--ink);width:36px;height:36px;font-size:16px}
+.prog{height:10px;margin:10px 14px 0;border-radius:6px;background:#f0e1cc;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--o)}
+.grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:12px 14px 14px}
+.ach{padding:9px 10px;border-radius:14px;border:2px solid var(--line);background:#fff;text-align:left}
+.ach .e{font-size:22px}
+.ach b{display:block;font-size:14px;line-height:1.3}
+.ach small{display:block;margin-top:2px;font-size:12px;font-weight:700;color:var(--soft);line-height:1.35}
+.ach.lock{background:#f4ece1}
+.ach.lock b{color:var(--faint)}
+.ach.fresh{border-color:var(--o);box-shadow:0 0 0 3px #ffd2b3}
+
+#muteBtn0{position:absolute;right:calc(var(--r) + 12px);top:calc(var(--top) + 10px);z-index:5}
+@media (prefers-reduced-motion:reduce){.comic{animation-duration:1.2s}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" aria-label="胖毛飛彈遊戲畫面"></canvas>
+
+  <div id="hud" hidden>
+    <div class="hud-l"><div id="hDist">0<small> m</small></div><div id="hKmh">體感 0 km/h</div></div>
+    <div class="hud-r"><span id="hBest">最佳 0 m</span><button class="icon" type="button" id="muteBtn" aria-label="靜音">🔊</button></div>
+    <div id="zoneTag"></div>
+    <div id="slowTag" hidden></div>
+    <div id="prompt"></div>
+    <div id="meter" hidden><div class="bar"><div id="barFill"></div><i style="left:50%"></i><i style="left:95%"></i></div><div id="meterTxt"></div></div>
+    <div id="farts" hidden><div id="fartBubbles"></div><div id="fartHint">點一下：噴氣｜按住：俯衝</div></div>
+  </div>
+  <div id="cards"></div>
+  <div id="toasts"></div>
+
+  <!-- 開始畫面 -->
+  <section class="ov" id="titleScr">
+    <button class="icon" type="button" id="muteBtn0" aria-label="靜音">🔊</button>
+    <div class="panel">
+      <div class="brand">日日暖暖中途貓窩・日暖宇宙小遊戲</div>
+      <h1><small>胖毛飛彈：</small>蹬牆大作戰</h1>
+      <p class="lead">胖毛力大無窮、走路有風。<br>雙腳往牆上一蹬，看牠能從貓窩飛多遠！</p>
+      <ul class="how">
+        <li>① 點一下：鎖定<b>貓抓板角度</b></li>
+        <li>② 再點一下：鎖定<b>蹬牆力道</b>，起飛！</li>
+        <li>③ 飛行中點一下：<b>屁股噴氣</b>（每局 3 次）</li>
+        <li>④ 飛行中按住：<b>俯衝</b>，放開就滑翔</li>
+      </ul>
+      <div class="gbadge" id="gBadge" hidden>🚀 胖毛全網已被蹬飛 <b id="gCount">0</b> 次</div>
+      <div class="best0" id="best0"></div>
+      <button class="btn" type="button" id="startBtn">🦶 開始蹬牆</button>
+      <div class="rot-hint">📱 橫放手機視野更爽</div>
+      <div class="row"><button class="chip" type="button" id="wallBtn0">🏆 成就牆 <span class="wallN"></span></button><a class="chip follow" href="https://www.threads.com/@maowo_ayi" target="_blank" rel="noopener">🧵 追蹤開發志工 Threads</a></div>
+      <a class="real" href="https://catwarmhouse.org/" target="_blank" rel="noopener">胖毛是日日暖暖中途貓窩的真貓 → <b>認識胖毛 ↗</b></a>
+      <nav class="cw-links" aria-label="日日暖暖中途貓窩"><a href="https://catwarmhouse.org/" target="_blank" rel="noopener">🏠 貓窩官網</a><a href="https://catwarmhouse.org/games.html" target="_blank" rel="noopener">🎮 更多貓窩小遊戲</a><a href="https://www.instagram.com/maowo_ayi/" target="_blank" rel="noopener">📷 開發志工 IG</a><a href="https://www.threads.com/@maowo_ayi" target="_blank" rel="noopener">🧵 開發志工 Threads</a></nav>
+    </div>
+  </section>
+
+  <!-- 結算畫面 -->
+  <section class="ov" id="resultScr" hidden>
+    <div class="panel">
+      <div class="meme" id="memeCard">
+        <div class="mc-head"><span>日日暖暖中途貓窩・胖毛飛彈戰報</span><span id="rDate"></span></div>
+        <div class="mc-lbl">🏅 解鎖稱號</div>
+        <div class="mc-title" id="rTitle"></div>
+        <div class="mc-mid"><canvas id="rCat" width="220" height="220"></canvas>
+          <div class="mc-stats"><div id="rDist"></div><div id="rKmh"></div><div class="newrec" id="rNew" hidden>🎉 新紀錄！</div></div></div>
+        <div class="mc-cause"><b>本局結局</b><span id="rCause"></span></div>
+        <div class="mc-badges" id="rBadges"></div>
+        <div class="mc-slogan">這發飛彈你飛了幾公尺？<br>胖毛還在日日暖暖等家求收編～</div>
+        <div class="mc-count" id="rHelpRow" hidden>👊 今天出拳相挺：<b id="rHelp"></b></div>
+        <div class="mc-count">🦶 這是你的第 <b id="rMine">1</b> 發<span id="rGlobal" hidden>・全網累計 <b id="rGlobalN">0</b> 發</span></div>
+        <div class="mc-foot">🧵 追蹤開發志工 @maowo_ayi</div>
+      </div>
+      <button class="btn" type="button" id="againBtn">🦶 再蹬一次</button>
+      <a class="btn ghost" id="meetBtn" href="https://catwarmhouse.org/" target="_blank" rel="noopener">🐾 去貓窩看胖毛</a>
+      <div class="row"><button class="chip" type="button" id="wallBtnR">🏆 成就牆 <span class="wallN"></span></button><a class="chip follow" id="thBtn" target="_blank" rel="noopener">🧵 帶戰績去 Threads</a></div>
+      <nav class="cw-links" aria-label="日日暖暖中途貓窩"><a href="https://catwarmhouse.org/" target="_blank" rel="noopener">🏠 貓窩官網</a><a href="https://catwarmhouse.org/games.html" target="_blank" rel="noopener">🎮 更多貓窩小遊戲</a><a href="https://www.instagram.com/maowo_ayi/" target="_blank" rel="noopener">📷 開發志工 IG</a><a href="https://www.threads.com/@maowo_ayi" target="_blank" rel="noopener">🧵 開發志工 Threads</a></nav>
+    </div>
+  </section>
+
+  <!-- 成就牆 -->
+  <div id="eggTest" hidden></div>
+  <div class="modal" id="wallModal" hidden>
+    <div class="sheet" role="dialog" aria-label="成就牆">
+      <div class="sheet-h"><span>🏆 成就牆 <span id="wallCount"></span></span><button class="icon" type="button" id="wallClose" aria-label="關閉">✕</button></div>
+      <div class="prog"><i id="wallProg"></i></div>
+      <div class="grid" id="wallGrid"></div>
+    </div>
+  </div>
+</div>
+
+<script src="data/partners.js"></script>   <!-- 貓窩夥伴：官網等家中的貓（tools/做夥伴.py 產生） -->
+<script>
+'use strict';
+/* =====================================================================
+   胖毛飛彈：蹬牆大作戰（日暖宇宙第三款）
+   - 單檔：HTML + CSS + Canvas 2D + Web Audio，不用任何外部圖片、音效、函式庫
+   - 世界單位：1 單位（u）約等於胖毛身長的 3/4；畫面上顯示的「公尺」用 distM() 浮誇換算
+   - step() 只更新狀態，draw() 只負責畫（PLAYBOOK 第十節）
+   ===================================================================== */
+
+/* ---------- 手感數值：全部集中在這裡，改了記在 README ---------- */
+const CFG = {
+  G: 22,              // 重力（u/s²）
+  DRAG: 0.05,         // 空氣阻力（每秒損失的速度比例）
+  V_MIN: 6, V_MAX: 38,// 力道 0%～100% 對應的初速
+  REST: 0.42,         // 落地反彈係數
+  IMPACT_FRIC: 0.86,  // 每次落地水平速度保留比例
+  SLIDE_FRIC: 7,      // 貼地滑行的減速（u/s²）
+  STOP_V: 0.6,        // 低於這個速度就算停下來
+  SPEED: 0.7,         // 整體遊戲速度（瑞億 12/8：0.7 倍比較有在玩的感覺）；跳台擺動、力道條不受影響，維持原速
+  FARTS: 3,           // 每局屁股噴氣次數
+  FART_VX: 9, FART_VY: 13, FART_T: 0.3,   // 屁股噴氣：水平、往上的推力，噴的那 0.3 秒不受重力
+  DIVE_HOLD: 0.25,    // 按住超過幾秒算「俯衝」（比這短＝點一下＝噴氣，放開時才噴）
+  EGG: { sonic: 1.4, rocket: 1.25, cramp: 1.22, fireV: 1.25, fireM: 250, hakka: 2 },   // 角度×力道彩蛋：初速倍率、火燒屁股的速度倍率和距離、客家蹬法多送幾次噴氣
+  SHIELD: { sonic: 2, rocket: 2, cramp: 1, fire: 1 },   // 彩蛋送「肥肉護體」：撞到地雷（碗、紙箱、軟墊）直接撞飛，一次扣一個
+  DIVE_G: 40, DIVE_VX: 5,   // 俯衝：額外往下的加速度、往前的加速度（撞地彈得更高，但落地摩擦照扣）
+  ANGLE_PERIOD: 2.2,  // 跳台擺一個來回的秒數
+  POWER_PERIOD: 1.3,  // 力道條跑一個來回的秒數
+  SKIP_V: 14,         // 海面打水漂的水平速度門檻
+  DIST_K: 90,         // 浮誇距離：顯示公尺 = u + u²/DIST_K（飛越遠、數字長越快）
+  KMH_K: 1.2,         // 體感時速的浮誇倍率
+  PASTE_T: 2.5, PASTE_V: 46,   // 肉泥無敵噴射：秒數、速度
+  ROBOT_T: 2, ROBOT_V: 34,     // 掃地機器人：載多久、多快
+  ZOOM_LAND: 1, ZOOM_PORT: 0.65, ZOOM_MIN_K: 0.45,
+  MAX_PARTICLES: 50,
+  MINE_W: 0.4,        // 地雷（飼料碗、紙箱）出現權重：越大越容易提早結束
+  PARTNER_VX: 22,     // 神隊友貓拳給的水平速度
+};
+
+/* ---------- 存檔（PLAYBOOK 第三節：一律加前綴、全包 try/catch） ---------- */
+// ===== 全網計數器：胖毛總共被蹬飛幾次（Google Apps Script 網頁應用程式網址，長得像 https://script.google.com/macros/s/……/exec）=====
+// 後端程式和部署步驟：tools/全網計數器_Code.gs、README「全網計數器」。沒填或讀不到就不顯示，遊戲照常玩。
+const GAS_COUNTER_URL = "";
+
+const GAME = 'fatmao';
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(GAME + '-' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(GAME + '-' + k, JSON.stringify(v)); } catch {} },
+};
+const num = k => { const n = store.get(k, 0); return typeof n === 'number' && isFinite(n) && n >= 0 ? n : 0; };
+const getDex = () => { const d = store.get('dex', []); return Array.isArray(d) ? d.filter(id => ACH_BY[id]) : []; };
+
+/* ---------- 全網計數器（照擼貓拆彈：開場讀一次，每發射一次在背景 +1） ----------
+   只送「+1」，不送任何玩家資料。讀不到就不顯示；+1 失敗就算了，不重試、不擋遊戲。
+   畫面上的數字＝伺服器回來最大的數＋還在路上的 +1。網址加 ?nocount 只讀不加（測試用）。 */
+const counterUrl = /^https:\/\/script\.google\.com\//.test(GAS_COUNTER_URL) ? GAS_COUNTER_URL : '';
+const COUNT_ADD = !new URLSearchParams(location.search).has('nocount');
+const GC = { server: null, pending: 0 };
+const fmtN = n => n.toLocaleString('en-US');
+function counterFetch(add) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 10000);
+  const url = counterUrl + (add ? (counterUrl.includes('?') ? '&' : '?') + 'action=add' : '');
+  return fetch(url, { cache: 'no-store', signal: ctl.signal })
+    .then(r => r.ok ? r.json() : Promise.reject(new Error('http ' + r.status)))
+    .then(d => { const n = Number(d && d.count); if (!Number.isFinite(n) || n < 0) throw new Error('bad'); return Math.floor(n); })
+    .finally(() => clearTimeout(timer));
+}
+function drawGlobal(bump) {
+  const on = GC.server != null, n = on ? GC.server + GC.pending : 0;
+  document.getElementById('gBadge').hidden = !on; document.getElementById('rGlobal').hidden = !on;
+  if (!on) return;
+  for (const id of ['gCount', 'rGlobalN']) { const el = document.getElementById(id); el.textContent = fmtN(n); if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } }
+}
+function loadGlobal() {
+  if (!counterUrl) return;
+  counterFetch(false).then(n => { GC.server = Math.max(GC.server ?? 0, n); drawGlobal(); }).catch(() => {});
+}
+async function addGlobal() {
+  if (!counterUrl || !COUNT_ADD) return;
+  GC.pending++; drawGlobal(true);
+  try { const n = await counterFetch(true); GC.server = Math.max(GC.server ?? 0, n); } catch {}
+  GC.pending--; drawGlobal();
+}
+
+/* ---------- 成就（＝這款的 dex；代號上線後永遠不改） ---------- */
+const ACH = [
+  { id: 'fire',      e: '🔥', name: '阿嬤家磁磚起火啦',     hint: '角度壓到最低、力道拉到最滿…' },
+  { id: 'tiny',      e: '💤', name: '1.5 公尺傳說',         hint: '有時候，不蹬也是一種選擇' },
+  { id: 'rocket',    e: '🚧', name: '貓窩修繕費＋5000',     hint: '朝天花板的方向全力衝刺' },
+  { id: 'cramp',     e: '⚡', name: '黃金右腳',             hint: '力道條頂到 100% 的那一瞬間' },
+  { id: 'foodie',    e: '🥣', name: '民以食為天',           hint: '飛超快的時候，聞到飼料香' },
+  { id: 'liquid',    e: '📦', name: '貓是液體做的',         hint: '看到紙箱就…' },
+  { id: 'gas',       e: '💨', name: '生化武器',             hint: '噴好噴滿，卻哪裡也沒去' },
+  { id: 'roomba',    e: '🤖', name: '科技懶貓',             hint: '同一局搭兩次便車' },
+  { id: 'paste',     e: '🥫', name: '肉泥戰神',             hint: '吃了肉泥就天下無敵？' },
+  { id: 'bros',      e: '🤝', name: '貓窩好兄弟',           hint: '被夥伴揍兩次才會飛' },
+  { id: 'kaohsiung', e: '🏙️', name: '高雄人的驕傲',         hint: '飛出 500 公尺' },
+  { id: 'skipper',   e: '🌊', name: '海面打水漂王',         hint: '在海峽上蹦、蹦、蹦' },
+  { id: 'world',     e: '🌍', name: '繞地球一圈只為吃飯',   hint: '一萬公尺外有什麼？' },
+  { id: 'worker',    e: '🧹', name: '日暖資深臨時工',       hint: '累計發射 30 次' },
+];
+const ACH_BY = Object.fromEntries(ACH.map(a => [a.id, a]));
+
+/* ---------- 里程碑（橫向距離 → 稱號、背景、地面） ---------- */
+const ZONES = [
+  { m: 0,     name: '1.5 公尺・已累癱',     ground: 'tile',   sky: ['#efdcbf', '#f7ecdb'] },
+  { m: 5,     name: '貓窩滑行練習生',       ground: 'brick',  sky: ['#9fd3f0', '#eaf7ff'] },
+  { m: 50,    name: '衝出日暖大門',         ground: 'road',   sky: ['#8fcdf2', '#ffeccc'] },
+  { m: 300,   name: '高雄港磁磚飄移王',     ground: 'harbor', sky: ['#78b9ea', '#ffd5a8'] },
+  { m: 1000,  name: '一路向北・屁股發燙',   ground: 'farm',   sky: ['#a3daf5', '#f1fbdf'] },
+  { m: 2500,  name: '擦過台北 101',         ground: 'city',   sky: ['#86b3e3', '#e2ebf7'] },
+  { m: 5000,  name: '橫渡台灣海峽',         ground: 'sea',    sky: ['#62b2e8', '#d6f2ff'] },
+  { m: 10000, name: '環遊世界・繞回日暖',   ground: 'world',  sky: ['#ff9f7a', '#ffe6b0'] },
+];
+const CAUSE = {
+  lazy:  '只是伸個懶腰：蹬了一下就躺平打呼 💤',
+  stop:  '飛累了，原地像人一樣坐下來喘口氣',
+  bowl:  '被飼料收買了：緊急煞車、埋頭狂吃',
+  box:   '紙箱引力無法抗拒：滑進去就不出來了',
+  bed:   '軟綿綿貓窩墊太好睡，當場睡著',
+  sea:   '沒力打水漂，套著游泳圈漂回岸邊',
+  world: '繞地球一圈，回到日暖的軟墊上呼呼大睡 💤',
+};
+const SH = k => CFG.SHIELD[k] ? `＋🛡️肥肉護體 ×${CFG.SHIELD[k]}` : '';
+const SPECIAL = {
+  fire:   ['🔥 火燒屁股・磁磚打蠟', `貼地冒火平推 ${CFG.EGG.fireM} 公尺${SH('fire')}`],
+  sonic:  ['💥 肥肉破音速！', `初速度 +${Math.round((CFG.EGG.sonic - 1) * 100)}%${SH('sonic')}`],
+  rocket: ['🚀 沖天炮・樓上鄰居報警中', `初速度 +${Math.round((CFG.EGG.rocket - 1) * 100)}%、彈力 2 倍${SH('rocket')}`],
+  lazy:   ['💤 只是伸個懶腰', '……然後就睡著了'],
+  cramp:  ['⚡ 蹬到腳抽筋', `初速度 +${Math.round((CFG.EGG.cramp - 1) * 100)}%${SH('cramp')}，但軌跡抖抖抖`],
+  hakka:  ['🪙 省電模式・客家蹬法', `屁股噴氣 +${CFG.EGG.hakka}（共 ${CFG.FARTS + CFG.EGG.hakka} 次）`],
+};
+
+/* ---------- 距離換算 ---------- */
+const X0 = 0.65;                 // 胖毛起始位置（身體中心）
+const RAMP_X = 2.3, RAMP_L = 1.1;// 貓抓板跳台：在胖毛前方 1 公尺
+const distM = x => { const u = Math.max(0, x - X0); return u + u * u / CFG.DIST_K; };
+const xAtM = m => X0 + (-1 + Math.sqrt(1 + 4 * m / CFG.DIST_K)) * CFG.DIST_K / 2;
+const ZX = ZONES.map(z => xAtM(z.m));
+const zoneAt = x => { let i = 0; while (i + 1 < ZX.length && x >= ZX[i + 1]) i++; return i; };
+const isSea = x => x >= ZX[6] && x < ZX[7];
+const kmhOf = (vx, vy, x) => Math.hypot(vx, vy) * (1 + 2 * Math.max(0, x - X0) / CFG.DIST_K) * 3.6 * CFG.KMH_K;
+const fmtM = m => m < 10 ? m.toFixed(1) : Math.floor(m).toLocaleString('en-US');
+
+/* ---------- 音效：Web Audio 合成 8-bit ---------- */
+let AC = null, master = null, noiseBuf = null, chargeOsc = null, muted = store.get('muted', false) === true;
+function ensureAudio() {
+  try {
+    if (!AC) {
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      master = AC.createGain(); master.gain.value = 0.45; master.connect(AC.destination);
+      noiseBuf = AC.createBuffer(1, AC.sampleRate * 0.6, AC.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (AC.state === 'suspended') AC.resume();
+  } catch {}
+}
+function tone(f, d, type = 'square', v = 0.2, f2 = 0, delay = 0) {
+  if (muted || !AC) return;
+  const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + d + 0.03);
+}
+function noise(d, v = 0.2, freq = 1200, delay = 0, type = 'lowpass') {
+  if (muted || !AC) return;
+  const t = AC.currentTime + delay, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = noiseBuf; f.type = type; f.frequency.value = freq;
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + d + 0.03);
+}
+const SFX = {
+  lock:   () => tone(520, 0.09, 'square', 0.15, 780),
+  launch: () => { noise(0.35, 0.35, 900); tone(220, 0.3, 'square', 0.18, 70); },
+  fart:   () => { for (let i = 0; i < 3; i++) tone(120 - i * 14, 0.1, 'square', 0.3, 50, i * 0.09); noise(0.4, 0.22, 320); },
+  bounce: () => tone(260, 0.1, 'sine', 0.28, 520),
+  paste:  () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.09, 'square', 0.12, 0, i * 0.055)),
+  brake:  () => { tone(760, 0.45, 'sawtooth', 0.14, 90); noise(0.35, 0.16, 2600, 0, 'highpass'); },
+  unlock: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.13, 'triangle', 0.2, 0, 0.05 + i * 0.08)),
+  splash: () => noise(0.25, 0.22, 1800),
+  punch:  () => { tone(210, 0.12, 'square', 0.25, 80); noise(0.12, 0.25, 1500); },
+  boom:   () => { noise(0.6, 0.4, 420); tone(95, 0.5, 'sawtooth', 0.2, 40); },
+  snore:  () => { tone(120, 0.5, 'triangle', 0.16, 80); tone(90, 0.6, 'triangle', 0.12, 140, 0.7); },
+  zone:   () => { tone(660, 0.08, 'square', 0.1); tone(990, 0.12, 'square', 0.1, 0, 0.08); },
+};
+function chargeStart() {
+  chargeStop(); if (muted || !AC) return;
+  try { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'square'; g.gain.value = 0.045; o.connect(g); g.connect(master); o.start(); chargeOsc = o; } catch {}
+}
+function chargeSet(p) { if (chargeOsc) try { chargeOsc.frequency.setTargetAtTime(150 + 650 * p, AC.currentTime, 0.01); } catch {} }
+function chargeStop() { if (chargeOsc) { try { chargeOsc.stop(); } catch {} chargeOsc = null; } }
+const buzz = p => { if (navigator.vibrate) try { navigator.vibrate(p); } catch {} };
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- 畫布與鏡頭 ---------- */
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, REF = 50, ZB = 1, GY0 = 0, portrait = false;
+function resize() {
+  W = innerWidth; H = innerHeight; DPR = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  portrait = H > W;
+  ZB = portrait ? CFG.ZOOM_PORT : CFG.ZOOM_LAND;
+  REF = Math.min(85, Math.min(W, H) / 6);     // zoom = 1 時，1 單位 = 畫面短邊的 1/6（大螢幕上限 85px）
+  GY0 = H * (portrait ? 0.74 : 0.8);           // 地面在畫面上的高度
+}
+addEventListener('resize', resize); resize();
+const cam = { x: -0.9, y: 0, k: 1, ppw: 50, shake: 0 };
+const sx = x => (x - cam.x) * cam.ppw;
+const sy = y => GY0 - (y - cam.y) * cam.ppw;
+
+/* ---------- 遊戲狀態 ---------- */
+let phase = 'title';   // title → angle → power → slide → fly → end → result
+const S = {};
+function resetRound() {
+  Object.assign(S, {
+    t: 0, ang: 0, angPh: 0, pow: 0, powPh: 0, sp: [], slideT: 0,
+    cat: { x: X0, y: 0, vx: 0, vy: 0, ground: true, robotT: 0, pasteT: 0, slickX: -1, spin: 0 },
+    farts: CFG.FARTS, fartsMax: CFG.FARTS, fartsUsed: 0,
+    fireX: -1, cramp: false, rocketDbl: false, speedLines: 0, dive: false, dives: 0, shield: 0, shieldMax: 0, fartAt: -9,
+    items: [], home: null, nextX: 8, robots: 0, partners: 0, helpers: [], smash: 0, skips: 0, maxKmh: 0, kmh: 0,
+    zone: 0, zonePrev: 0, zoneFade: 1, cause: '', endT: 0, newAch: [], hitKmh: 0, roundT: 0,
+  });
+  particles.length = 0;
+  cam.x = -0.9; cam.y = 0; cam.k = 1;
+  phase = 'angle';
+  $('cards').innerHTML = '';
+  $('zoneTag').classList.remove('on');
+  syncHud(true);
+}
+
+/* ---------- 粒子（上限 50 個，滿了就蓋掉最舊的） ---------- */
+const particles = [];
+function addP(p) {
+  p.life = p.max = p.max || 0.6;
+  if (particles.length >= CFG.MAX_PARTICLES) particles.shift();
+  particles.push(p);
+}
+
+/* ---------- 輸入：滑鼠、觸控都走 pointer ----------
+   飛行中：點一下（放開時才算）＝屁股噴氣；按住＝俯衝，放開＝照拋物線滑翔。 */
+const hold = { on: false, t: 0 };
+function press() {
+  ensureAudio();
+  if (phase === 'fly') { hold.on = true; hold.t = 0; } else tap();
+}
+function release() {
+  if (!hold.on) return;
+  hold.on = false;
+  const dived = S.dive; S.dive = false;
+  if (!dived && phase === 'fly') fart();
+}
+function tap() {
+  ensureAudio();
+  if (phase === 'angle') {
+    phase = 'power'; S.powPh = 0; SFX.lock(); chargeStart(); buzz(10);
+  } else if (phase === 'power') {
+    launch();
+  } else if (phase === 'fly') {
+    fart();
+  }
+}
+cv.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
+addEventListener('pointerup', release); addEventListener('pointercancel', release); addEventListener('blur', release);
+addEventListener('keydown', e => {
+  if ((e.code === 'Space' || e.code === 'Enter') && phase !== 'title' && phase !== 'result' && $('wallModal').hidden) { e.preventDefault(); if (!e.repeat) press(); }
+});
+addEventListener('keyup', e => { if (e.code === 'Space' || e.code === 'Enter') release(); });
+
+/* ---------- 發射 ---------- */
+function launch() {
+  chargeStop();
+  const a = S.ang, p = S.pow, sp = [];
+  if (p <= 0.10) sp.push('lazy');
+  else {
+    if (a <= 5 && p >= 0.95) sp.push('fire');
+    if (a >= 40 && a <= 45 && p >= 0.95) sp.push('sonic');
+    if (a >= 70 && p >= 0.95) sp.push('rocket');
+    if (p >= 0.99) sp.push('cramp');
+    if (p >= 0.48 && p <= 0.52) sp.push('hakka');
+  }
+  S.sp = sp;
+  const played = num('played') + 1; store.set('played', played);   // 累計發射次數（自己的）
+  S.mine = played; addGlobal();                                   // 全網 +1
+  if (played >= 30) unlock('worker');
+  if (sp.includes('hakka')) { S.farts += CFG.EGG.hakka; S.fartsMax += CFG.EGG.hakka; }
+  S.shield = S.shieldMax = sp.reduce((n, k) => n + (CFG.SHIELD[k] || 0), 0);
+  sp.forEach((k, i) => comic(SPECIAL[k][0], SPECIAL[k][1], i * 0.45));
+  if (sp.includes('fire')) unlock('fire');
+  if (sp.includes('rocket')) unlock('rocket');
+  if (sp.includes('cramp')) unlock('cramp');
+  phase = 'slide'; S.slideT = 0;
+  SFX.launch(); buzz(sp.length && !sp.includes('lazy') ? [30, 40, 60] : 25);
+}
+function takeOff() {
+  const c = S.cat, sp = S.sp, a = S.ang * Math.PI / 180;
+  let v = CFG.V_MIN + (CFG.V_MAX - CFG.V_MIN) * S.pow;
+  if (sp.includes('sonic')) v *= CFG.EGG.sonic;
+  if (sp.includes('rocket')) v *= CFG.EGG.rocket;
+  if (sp.includes('cramp')) v *= CFG.EGG.cramp;
+  c.x = RAMP_X + Math.cos(a) * RAMP_L; c.y = Math.sin(a) * RAMP_L;
+  c.vx = Math.cos(a) * v; c.vy = Math.sin(a) * v; c.ground = false;
+  S.cramp = sp.includes('cramp');
+  if (sp.includes('fire')) { S.fireX = xAtM(CFG.EGG.fireM); S.fireV = v * CFG.EGG.fireV; c.y = 0; c.vy = 0; c.ground = true; }
+  if (sp.includes('sonic')) { S.speedLines = 1.4; addP({ kind: 'ring', x: c.x, y: c.y + 0.4, max: 0.7 }); SFX.boom(); }
+  if (sp.includes('rocket')) {
+    S.rocketDbl = true; SFX.boom(); cam.shake = 0.4;
+    for (let i = 0; i < 10; i++) addP({ kind: 'rock', x: c.x - 1 + Math.random() * 3, y: 7 + Math.random() * 3, vx: (Math.random() - 0.5) * 3, vy: -2 - Math.random() * 4, r: 0.12 + Math.random() * 0.15, max: 2.2 });
+  }
+  phase = 'fly';
+}
+function fart() {
+  const c = S.cat;
+  if (S.farts <= 0 || c.robotT > 0) return;
+  S.farts--; S.fartsUsed++;
+  const k0 = S.kmh;
+  c.vx += CFG.FART_VX * Math.max(0, Math.min(1, (c.vx - 2) / 6));   // 快停下來時噴，只會原地往上蹦（「生化武器」靠這個拿）
+  c.vy = Math.max(c.vy, 0) + CFG.FART_VY; c.ground = false; c.fartT = CFG.FART_T;
+  // 放屁動畫：屁股位置（飛行圖頭朝右，依目前傾斜角算屁股在哪）
+  const rot = c.ground ? 0 : Math.max(-1.1, Math.min(1.1, Math.atan2(c.vy, Math.max(1, c.vx))));
+  const bx = c.x - Math.cos(rot) * 0.8, by = c.y + 0.45 - Math.sin(rot) * 0.8;
+  S.fartAt = S.t; S.fartPose = FART_POSES[Math.random() * FART_POSES.length | 0];                                                                      // 身體一縮一彈
+  addP({ kind: 'fcloud', x: bx, y: by, vx: c.vx * 0.88 - 1, vy: c.vy * 0.4, max: 0.9, rot });   // 屁雲貼圖
+  if (!CIMG.l) for (let i = 0; i < 10; i++) addP({ kind: 'puff', x: bx, y: by, vx: c.vx * 0.6 - 4 - Math.random() * 6, vy: -3 + Math.random() * 4, r: 0.25 + Math.random() * 0.25, max: 0.8 });
+  S.speedLines = Math.max(S.speedLines, 0.5); cam.shake = Math.max(cam.shake, 0.12);
+  const gain = Math.round(kmhOf(c.vx, c.vy, c.x) - k0);
+  mini(`💨 噗～！${gain > 0 ? ' +' + gain + ' km/h' : ''}`, true);
+  SFX.fart(); buzz([25, 20, 25]); syncHud(true);
+}
+
+/* ---------- 場上道具 ---------- */
+function pickW(list) { let s = 0; for (const [, w] of list) s += w; let r = Math.random() * s; for (const [k, w] of list) { if ((r -= w) <= 0) return k; } return list[0][0]; }
+function spawnItems() {
+  const limit = S.cat.x + 90;
+  while (S.nextX < limit) {
+    const x = S.nextX, m = distM(x), sea = isSea(x), early = x < 14;
+    if (x >= ZX[7]) { S.nextX = Infinity; break; }   // 一萬公尺後：回家的路上沒有道具
+    const type = pickW([
+      ['tile', sea ? 0 : (m < 500 ? 3 : 0.5)],
+      ['paste', 1.1],
+      ['robot', sea ? 0 : 1],
+      ['partner', sea ? 0 : 0.9],
+      ['updraft', m > 500 ? 1.3 : 0],
+      ['bowl', sea || early ? 0 : CFG.MINE_W * (1 + Math.min(1, m / 3000))],
+      ['box', sea || early ? 0 : CFG.MINE_W * (0.9 + Math.min(1, m / 3000))],
+      ['bed', sea || early ? 0 : 0.6],
+    ]);
+    const it = { type, x, y: type === 'paste' ? 1.2 + Math.random() * 4.5 : 0, hit: false, fly: null };
+    if (type === 'partner') it.cat = pickPartner();
+    S.items.push(it);
+    S.nextX += 5 + Math.random() * 8 + Math.min(25, (x - X0) * 0.03);
+  }
+  if (S.items.length > 40) S.items = S.items.filter(it => it.x > cam.x - 20);
+}
+const MINES = { bowl: 1, box: 1, bed: 1 };
+const MINE_NAME = { bowl: '飼料碗', box: '紙箱', bed: '軟墊' };
+function smash(it, byPaste) {
+  it.hit = true; it.fly = { vx: S.cat.vx * 0.5 + 6, vy: 14, r: 0, vr: 9 };
+  S.smash++; if (byPaste) unlock('paste'); SFX.punch(); cam.shake = 0.2;
+}
+function boost() { const k = S.rocketDbl ? 2 : 1; if (S.rocketDbl) { S.rocketDbl = false; mini('🚀 彈力 2 倍！'); } return k; }
+function contacts() {
+  const c = S.cat;
+  for (const it of S.items) {
+    if (it.hit) continue;
+    const dx = Math.abs(it.x - c.x);
+    if (dx > 2) continue;
+    if ((c.pasteT > 0 || S.fireX > 0) && MINES[it.type] && dx < 1 && c.y < 3) { smash(it, c.pasteT > 0); continue; }   // 肉泥無敵、火燒屁股：地雷直接撞飛
+    if (S.shield > 0 && MINES[it.type] && dx < 0.7 && c.y < 0.8) { smash(it, false); S.shield--; mini(`🛡️ 肥肉護體！撞飛${MINE_NAME[it.type]}`, true); syncHud(true); continue; }
+    switch (it.type) {
+      case 'tile':
+        if (dx < 1.5 && c.y < 0.25) {
+          it.hit = true; c.slickX = it.x + 1.5; c.vx = Math.min(70, c.vx * 1.4);
+          if (S.rocketDbl) c.vy = 9 * boost(), c.ground = false;
+          for (let i = 0; i < 6; i++) addP({ kind: 'drop', x: c.x, y: 0.1, vx: (Math.random() - 0.3) * 6, vy: 3 + Math.random() * 4, r: 0.08, max: 0.6 });
+          SFX.splash(); mini('💧 濕磁磚滑起來！');
+        } break;
+      case 'paste':
+        if (dx < 0.9 && Math.abs(it.y - (c.y + 0.35)) < 0.9) {
+          it.hit = true; c.pasteT = CFG.PASTE_T; c.robotT = 0; c.ground = false; c.y = Math.max(c.y, 0.8);
+          S.speedLines = CFG.PASTE_T; SFX.paste(); buzz(30); comic('🥫 肉泥無敵噴射！', '2.5 秒無視重力、撞飛地雷');
+        } break;
+      case 'robot':
+        if (dx < 0.6 && c.y < 0.6 && c.pasteT <= 0) {
+          it.hit = true; c.robotT = CFG.ROBOT_T; c.y = 0; c.vy = 0; c.ground = true;
+          S.robots++; if (S.robots >= 2) unlock('roomba');
+          SFX.lock(); mini('🤖 掃地機器人載你狂飆！');
+        } break;
+      case 'partner':
+        if (dx < 0.7 && c.y < 1.3) {
+          it.hit = true; it.punchT = 0.5;
+          c.vx = Math.max(c.vx * 0.9, CFG.PARTNER_VX) + 4; c.vy = Math.min(48, 24 * boost()); c.ground = false;
+          S.partners++; if (S.partners >= 2) unlock('bros');
+          SFX.punch(); buzz(40); cam.shake = 0.25; if (it.cat) { if (!S.helpers.includes(it.cat.name)) S.helpers.push(it.cat.name); comic(`👊 ${it.cat.name}的神隊友貓拳！`, `${it.cat.name}還在日日暖暖等家`); } else comic('👊 神隊友貓拳！', '貓窩夥伴幫你補滿高度');
+        } break;
+      case 'updraft':
+        if (dx < 1.5 && c.y < 16) { c.vy = Math.min(22, c.vy + 70 / 60); c.ground = false; }
+        break;
+      case 'bowl':
+        if (dx < 0.55 && c.y < 0.5) { S.hitKmh = S.kmh; it.hit = true; c.x = it.x - 0.62; endRound('bowl'); return; }
+        break;
+      case 'box':
+        if (dx < 0.6 && c.y < 0.7) { it.hit = true; c.x = it.x; c.y = 0; endRound('box'); return; }
+        break;
+      case 'bed':
+        if (dx < 0.8 && c.y < 0.4) {
+          it.hit = true; c.vx *= 0.3;
+          if (c.vx < 7) { c.x = it.x; endRound('bed'); return; }
+          mini('🛏️ 軟綿綿…差點睡著');
+        } break;
+    }
+  }
+}
+
+/* ---------- 每一小步的物理 ---------- */
+function physics(h) {
+  const c = S.cat;
+  if (c.robotT > 0) {                       // 搭掃地機器人
+    c.robotT -= h; c.y = 0; c.vy = 0; c.vx = CFG.ROBOT_V;
+    if (Math.random() < 0.3) addP({ kind: 'dust', x: c.x - 0.6, y: 0.05, vx: -4, vy: 1, r: 0.15, max: 0.4 });
+    if (c.robotT <= 0) { c.vx = 26; c.vy = 20 * boost(); c.ground = false; c.y = 0.4; mini('🤖 彈射！'); SFX.bounce(); }
+  } else if (c.pasteT > 0) {                // 肉泥無敵：無視重力高速平飛
+    c.pasteT -= h; c.vx = Math.max(c.vx, CFG.PASTE_V); c.vy = 0;
+    if (c.pasteT <= 0) c.ground = false;
+  } else {
+    if (c.fartT > 0) c.fartT -= h;
+    if (!c.ground && !(c.fartT > 0)) {
+      c.vy -= CFG.G * h;
+      if (S.cramp) c.vy += Math.sin(S.t * 26) * 55 * h;   // 腳抽筋：軌跡上下抖
+      if (S.dive) {                                        // 按住俯衝：往下壓、往前衝
+        c.vy -= CFG.DIVE_G * h; c.vx += CFG.DIVE_VX * h;
+        S.speedLines = Math.max(S.speedLines, 0.15);
+        if (Math.random() < 0.25) addP({ kind: 'puff', x: c.x - 0.5, y: c.y + 0.5, vx: -6, vy: 2, r: 0.12, max: 0.3 });
+      }
+    }
+    c.vx -= c.vx * CFG.DRAG * h; c.vy -= c.vy * CFG.DRAG * h;
+  }
+  // 火燒屁股：前 CFG.EGG.fireM 公尺貼地、無摩擦、強制高速
+  if (S.fireX > 0) {
+    if (c.x < S.fireX) { c.ground = true; c.y = 0; c.vy = 0; c.vx = Math.max(c.vx, S.fireV); if (Math.random() < 0.6) addP({ kind: 'fire', x: c.x - 0.6, y: 0.2, vx: -2 - Math.random() * 3, vy: 1 + Math.random() * 2, r: 0.2 + Math.random() * 0.2, max: 0.45 }); }
+    else S.fireX = -1;
+  }
+  c.x += c.vx * h; c.y += c.vy * h;
+  // 落地／落水
+  if (c.y <= 0 && c.robotT <= 0) {
+    c.y = 0;
+    if (isSea(c.x)) {
+      if (c.vx > CFG.SKIP_V) {
+        c.vy = Math.max(5, Math.abs(c.vy) * 0.55); c.vx *= 0.9; c.ground = false; S.skips++;
+        if (S.skips >= 3) unlock('skipper');
+        for (let i = 0; i < 5; i++) addP({ kind: 'drop', x: c.x, y: 0, vx: (Math.random() - 0.5) * 5, vy: 3 + Math.random() * 4, r: 0.1, max: 0.6 });
+        SFX.splash(); if (S.skips >= 2) mini(`🌊 打水漂 ×${S.skips}`);
+      } else { endRound('sea'); return; }
+    } else {
+      S.skips = 0;
+      if (c.vy < -3.5 && S.fireX < 0) {
+        c.vy = -c.vy * CFG.REST; c.vx *= CFG.IMPACT_FRIC; c.ground = false; SFX.bounce(); buzz(8);
+        for (let i = 0; i < 3; i++) addP({ kind: 'dust', x: c.x, y: 0.05, vx: (Math.random() - 0.5) * 4, vy: 1 + Math.random() * 2, r: 0.18, max: 0.4 });
+      } else { c.vy = 0; c.ground = true; }
+    }
+  }
+  if (c.ground && c.robotT <= 0 && c.pasteT <= 0) {
+    if (c.x >= ZX[7] && S.fireX < 0) { homeSlide(h); return; }   // 一萬公尺後：滑回日暖的軟墊
+    if (c.x > c.slickX && S.fireX < 0) c.vx -= CFG.SLIDE_FRIC * h;
+    if (c.vx < CFG.STOP_V) { c.vx = 0; endRound(distM(c.x) >= 10000 ? 'world' : 'stop'); return; }
+  }
+  contacts();
+}
+
+/* ---------- 繞回日暖（一萬公尺後） ----------
+   回家的路上沒有道具。胖毛一貼地滑行，就先算出牠「自然會停在哪」，把日暖大門＋軟墊擺在那裡（至少在畫面右邊外面，才不會憑空冒出來）。
+   接著微調摩擦力，讓牠剛好停在軟墊上：太快就煞多一點；太慢就「聞到日暖的味道」被吸過去。
+   飛起來（噴氣、彈跳）沒關係，落地再算一次；軟墊還沒出現在畫面上就可以重新擺。 */
+function homeSlide(h) {
+  const c = S.cat, viewW = W / cam.ppw;
+  const want = Math.max(c.x + c.vx * c.vx / (2 * CFG.SLIDE_FRIC), c.x + viewW * 0.8);
+  if (!S.home || S.home.x < c.x - 0.5 || sx(S.home.x) > W + 3 * cam.ppw) S.home = { x: want, smell: S.home ? S.home.smell : false };
+  const d = S.home.x - c.x;
+  if (d <= 0.05) { c.x = S.home.x; c.vx = 0; endRound('world'); return; }
+  const lo = Math.sqrt(2 * 1.5 * d), hi = Math.sqrt(2 * 30 * d);    // 最少用 1.5、最多用 30 的減速度剛好停在軟墊
+  const v = c.vx - CFG.SLIDE_FRIC * h;
+  if (v < lo && !S.home.smell) { S.home.smell = true; mini('👃 聞到日暖的味道…', true); }
+  c.vx = Math.min(hi, Math.max(lo, v));
+}
+
+/* ---------- 結算 ---------- */
+function endRound(cause) {
+  if (phase !== 'fly' && phase !== 'slide') return;
+  const c = S.cat;
+  phase = 'end'; S.cause = cause; S.endT = 0;
+  if (cause !== 'stop' && cause !== 'world') { c.vx = 0; c.vy = 0; }
+  c.robotT = 0; c.pasteT = 0; c.y = cause === 'sea' ? 0 : c.y;
+  const m = distM(c.x);
+  if (cause === 'bowl' || cause === 'box') { SFX.brake(); buzz([40, 30, 80]); comic(cause === 'bowl' ? '🥣 被飼料收買了！' : '📦 紙箱引力！', '', 0, true); }
+  else if (cause === 'bed' || cause === 'lazy') SFX.snore();
+  else if (cause === 'sea') SFX.splash();
+  if (m < 2) unlock('tiny');
+  if (cause === 'bowl' && S.hitKmh > 300) unlock('foodie');
+  if (cause === 'box') unlock('liquid');
+  if (S.fartsUsed >= S.fartsMax && m < 50) unlock('gas');
+  S.finalM = m;
+  const best = num('best');
+  S.isBest = m > best; if (S.isBest) store.set('best', Math.floor(m * 10) / 10);
+}
+function unlock(id) {
+  let dex = getDex();
+  if (dex.includes(id)) return false;
+  dex.push(id); store.set('dex', dex);
+  S.newAch.push(id);
+  const a = ACH_BY[id];
+  const el = document.createElement('div'); el.className = 'toast';
+  el.innerHTML = `🏆 成就解鎖：<b>${a.e} ${a.name}</b>`;
+  $('toasts').appendChild(el); setTimeout(() => el.remove(), 2700);
+  SFX.unlock(); buzz([20, 30, 20]);
+  return true;
+}
+function comic(big, small = '', delay = 0, end = false) {
+  setTimeout(() => {
+    if (!end && phase === 'result') return;
+    const el = document.createElement('div'); el.className = 'comic';
+    el.innerHTML = big + (small ? `<small>${small}</small>` : '');
+    $('cards').appendChild(el); setTimeout(() => el.remove(), 1650);
+  }, delay * 1000);
+}
+let miniT = 0;
+function mini(txt, force) {
+  const now = performance.now(); if (!force && now - miniT < 500) return; miniT = now;
+  const el = document.createElement('div'); el.className = 'comic mini'; el.textContent = txt;
+  $('cards').appendChild(el); setTimeout(() => el.remove(), 1650);
+}
+
+function showResult() {
+  phase = 'result';
+  const m = S.finalM, z = ZONES[zoneAt(S.cat.x)];
+  $('rTitle').textContent = `【${z.name}】`;
+  $('rDist').innerHTML = `${fmtM(m)}<small> m</small>`;
+  $('rKmh').textContent = `最高體感時速 ${Math.round(S.maxKmh)} km/h`;
+  $('rNew').hidden = !S.isBest || m < 2;
+  $('rCause').textContent = CAUSE[S.cause] || CAUSE.stop;
+  $('rMine').textContent = fmtN(S.mine || num('played'));
+  $('rBadges').innerHTML = S.newAch.map(id => `<span class="badge">NEW ${ACH_BY[id].e} ${ACH_BY[id].name}</span>`).join('');
+  const d = new Date(); $('rDate').textContent = `${d.getMonth() + 1}/${d.getDate()}`;
+  // 結算卡上的胖毛：像人一樣坐著（官網個性）
+  const rc = $('rCat'), r = rc.getContext('2d');
+  r.setTransform(1, 0, 0, 1, 0, 0); r.clearRect(0, 0, rc.width, rc.height);
+  r.translate(rc.width * 0.5, rc.height * 0.92); r.scale(rc.width / 1.9, rc.width / 1.9);
+  drawFatMao(r, { pose: S.cause === 'bowl' ? 'eat' : S.cause === 'box' ? 'box' : (S.cause === 'bed' || S.cause === 'lazy' || S.cause === 'world') ? 'sleep' : S.cause === 'sea' ? 'float' : 'sit', t: 0 });
+  const url = location.origin + location.pathname;
+  $('rHelpRow').hidden = !S.helpers.length; $('rHelp').textContent = S.helpers.join('、');
+  const text = `我在《胖毛飛彈：蹬牆大作戰》把胖毛蹬了 ${fmtM(m)} 公尺、最高體感時速 ${Math.round(S.maxKmh)} km/h，解鎖稱號【${z.name}】！${S.helpers.length ? S.helpers.join('、') + '也出拳相挺，' : ''}胖毛${S.helpers.length ? (S.helpers.length > 1 ? '和牠們都' : '和牠都') : ''}還在日日暖暖中途貓窩等家🏠 你能蹬多遠👇 ${url}\n#胖毛飛彈 @maowo_ayi`;
+  $('thBtn').href = 'https://www.threads.net/intent/post?text=' + encodeURIComponent(text);
+  syncWallN(); syncHud(true);
+  $('hud').hidden = true; $('resultScr').hidden = false; $('resultScr').scrollTop = 0;
+}
+
+/* ---------- 主迴圈 ---------- */
+// 慢動作測試：網址加 ?slow（預設 0.4 倍速）或 ?slow=0.25（0.1～1）。正式玩家不會看到。
+const SLOW = (() => { const q = new URLSearchParams(location.search); if (!q.has('slow')) return 1; const v = parseFloat(q.get('slow')); return v > 0 && v <= 1 ? Math.max(0.1, v) : 0.4; })();
+let last = performance.now(), hudTick = 0;
+function frame(now) {
+  const dt = Math.min(1 / 30, (now - last) / 1000) * SLOW; last = now;
+  step(dt); draw();
+  if (++hudTick % 3 === 0) syncHud(false);
+  requestAnimationFrame(frame);
+}
+function step(dt) {
+  const real = dt; dt *= CFG.SPEED;   // real＝真實時間（跳台、力道條、結算延遲用）；dt＝遊戲時間
+  S.t += dt;
+  if (hold.on && !S.dive && phase === 'fly' && (hold.t += real) > CFG.DIVE_HOLD) { S.dive = true; S.dives++; }
+  if (phase === 'angle') { S.angPh += real * Math.PI * 2 / CFG.ANGLE_PERIOD; S.ang = 75 * (0.5 - 0.5 * Math.cos(S.angPh)); }
+  if (phase === 'power') { S.powPh += real * Math.PI * 2 / CFG.POWER_PERIOD; S.pow = 0.5 - 0.5 * Math.cos(S.powPh); chargeSet(S.pow); }
+  const c = S.cat;
+  if (phase === 'slide') {
+    S.slideT += dt;
+    if (S.sp.includes('lazy')) {                    // 伸懶腰：滑一小段停在跳台前
+      const k = Math.min(1, S.slideT / 0.9); c.x = X0 + (1.95 - X0) * (1 - (1 - k) * (1 - k));
+      if (k >= 1) { phase = 'fly'; endRound('lazy'); }
+    } else {
+      const T1 = 0.16, T2 = 0.12, a = S.ang * Math.PI / 180;
+      if (S.slideT < T1) { c.x = X0 + (RAMP_X - X0) * (S.slideT / T1); c.y = 0; }
+      else { const k = Math.min(1, (S.slideT - T1) / T2); c.x = RAMP_X + Math.cos(a) * RAMP_L * k; c.y = Math.sin(a) * RAMP_L * k; }
+      if (S.slideT >= T1 + T2) takeOff();
+    }
+  }
+  if (phase === 'fly') {
+    S.roundT += dt;
+    const sp = Math.hypot(c.vx, c.vy) * dt, n = Math.min(12, Math.max(1, Math.ceil(sp / 0.25)));
+    for (let i = 0; i < n && phase === 'fly'; i++) physics(dt / n);
+    if (phase === 'fly' && S.roundT > 90) { c.vx = 0; endRound('stop'); }
+    if (phase === 'fly') {
+      S.kmh = kmhOf(c.vx, c.vy, c.x); S.maxKmh = Math.max(S.maxKmh, S.kmh);
+      const m = distM(c.x);
+      if (m >= 500) unlock('kaohsiung');
+      if (m >= 10000) unlock('world');
+      c.spin += dt * (c.ground ? 0 : 1);
+    }
+    spawnItems();
+  }
+  if (phase === 'end') { S.endT += real; S.kmh = 0; if (S.endT > 1.4) showResult(); }
+  // 里程碑切換：背景淡入
+  const z = zoneAt(c.x);
+  if (z !== S.zone) { S.zonePrev = S.zone; S.zone = z; S.zoneFade = 0; if (phase === 'fly') showZone(ZONES[z].name); }
+  S.zoneFade = Math.min(1, S.zoneFade + dt * 1.5);
+  // 被撞飛的地雷、夥伴出拳
+  for (const it of S.items) { if (it.fly) { it.x += it.fly.vx * dt; it.y += it.fly.vy * dt; it.fly.vy -= CFG.G * dt; it.fly.r += it.fly.vr * dt; } if (it.punchT > 0) it.punchT -= dt; }
+  // 粒子
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i]; p.life -= dt;
+    if (p.life <= 0) { particles.splice(i, 1); continue; }
+    if (p.kind === 'fcloud' && p.max - p.life < 0.3 && S.cat) {   // 屁雲前 0.3 秒黏在屁股上，之後才飄走
+      const c = S.cat; p.rot = c.ground ? 0 : Math.max(-1.1, Math.min(1.1, Math.atan2(c.vy, Math.max(1, c.vx))));
+      p.x = c.x - Math.cos(p.rot) * 0.8; p.y = c.y + 0.45 - Math.sin(p.rot) * 0.8; p.vx = c.vx * 0.75; p.vy = c.vy * 0.3; continue;
+    }
+    if (p.vx != null) { p.x += p.vx * dt; p.y += p.vy * dt; if (p.kind === 'drop' || p.kind === 'rock') p.vy -= CFG.G * 0.7 * dt; }
+  }
+  if (S.speedLines > 0) S.speedLines -= dt;
+  if (cam.shake > 0) cam.shake -= dt;
+  updateCam(dt);
+}
+let zoneTimer = 0;
+function showZone(name) {
+  const el = $('zoneTag'); el.textContent = `【${name}】`; el.classList.add('on'); SFX.zone();
+  clearTimeout(zoneTimer); zoneTimer = setTimeout(() => el.classList.remove('on'), 1800);
+}
+function updateCam(dt) {
+  const c = S.cat;
+  let k = 1.25;                      // 準備階段：特寫胖毛和跳台
+  const follow = phase === 'fly' || phase === 'end' || phase === 'result';
+  if (follow) {
+    const sp = Math.hypot(c.vx, c.vy);
+    k = 1 / (1 + Math.max(0, sp - 8) / 22 + Math.max(0, c.y - 2) / 7);
+    k = Math.max(CFG.ZOOM_MIN_K, Math.min(1, k));
+    if (phase !== 'fly') k = Math.max(k, 0.8);
+  }
+  cam.k += (k - cam.k) * Math.min(1, dt * 2.5);
+  cam.ppw = REF * Math.max(ZB * cam.k, portrait ? 0.4 : 0);   // 直式拉遠時不要讓胖毛小到看不清
+  const viewW = W / cam.ppw;
+  const tx = follow ? c.x - viewW * 0.27 : -0.9;
+  cam.x += (Math.max(-0.9, tx) - cam.x) * Math.min(1, dt * 9);
+  const above = GY0 / cam.ppw;          // 地面以上看得到幾單位
+  const ty = Math.max(0, c.y - above * 0.82);   // 盡量讓地面留在畫面裡
+  cam.y += (ty - cam.y) * Math.min(1, dt * 6);
+}
+
+/* ---------- HUD ---------- */
+let hudCache = '';
+function syncHud(force) {
+  const c = S.cat || { x: X0 };
+  const playing = phase !== 'title' && phase !== 'result';
+  $('eggTest').classList.toggle('dim', phase === 'fly' || phase === 'slide');   // 測試面板：飛行中變淡，不擋前方
+  $('hud').hidden = !playing;
+  if (!playing) return;
+  const m = distM(c.x), kmh = Math.round(S.kmh || 0);
+  const key = [phase, fmtM(m), kmh, S.farts, S.shield, Math.round(S.ang), Math.round(S.pow * 100)].join('|');
+  if (!force && key === hudCache) return; hudCache = key;
+  $('hDist').innerHTML = `${fmtM(m)}<small> m</small>`;
+  $('hKmh').textContent = `🚀 體感 ${kmh} km/h`; $('hKmh').classList.toggle('hot', kmh >= 999);
+  $('hBest').textContent = `最佳 ${fmtM(num('best'))} m`;
+  const pr = $('prompt'), mt = $('meter');
+  if (phase === 'angle') { pr.hidden = false; pr.innerHTML = '點一下：鎖定<b>角度</b>'; mt.hidden = false; $('barFill').style.width = (S.ang / 75 * 100) + '%'; $('meterTxt').textContent = `角度 ${Math.round(S.ang)}°`; }
+  else if (phase === 'power') { pr.hidden = false; pr.innerHTML = '再點一下：<b>蹬牆發射！</b>'; mt.hidden = false; const p = S.pow >= 0.99 ? 100 : Math.min(99, Math.round(S.pow * 100)); $('barFill').style.width = (S.pow * 100) + '%'; $('meterTxt').textContent = `角度 ${Math.round(S.ang)}°｜力道 ${p}%`; }
+  else { pr.hidden = true; mt.hidden = true; }
+  const fb = $('farts'); fb.hidden = !(phase === 'fly' || phase === 'slide') || S.sp.includes('lazy');
+  let html = ''; for (let i = 0; i < S.fartsMax; i++) html += `<span class="${i < S.fartsMax - S.farts ? 'used' : ''}">💨</span>`;
+  for (let i = 0; i < S.shieldMax; i++) html += `<span class="sh${i < S.shieldMax - S.shield ? ' used' : ''}">🛡️</span>`;
+  $('fartBubbles').innerHTML = html;
+}
+function drawMute() { for (const id of ['muteBtn', 'muteBtn0']) { $(id).textContent = muted ? '🔇' : '🔊'; $(id).setAttribute('aria-label', muted ? '開啟聲音' : '靜音'); } }
+for (const id of ['muteBtn', 'muteBtn0']) $(id).addEventListener('pointerdown', e => { e.stopPropagation(); });
+for (const id of ['muteBtn', 'muteBtn0']) $(id).onclick = () => { muted = !muted; store.set('muted', muted); if (muted) chargeStop(); else { ensureAudio(); if (phase === 'power') chargeStart(); } drawMute(); };
+drawMute();
+
+/* ---------- 成就牆 ---------- */
+function syncWallN() { const n = getDex().length; document.querySelectorAll('.wallN').forEach(e => e.textContent = `${n}/${ACH.length}`); }
+function openWall() {
+  const dex = getDex(), fresh = (S && S.newAch) || [];
+  $('wallCount').textContent = `${dex.length}/${ACH.length}`;
+  $('wallProg').style.width = (dex.length / ACH.length * 100) + '%';
+  $('wallGrid').innerHTML = ACH.map(a => dex.includes(a.id)
+    ? `<div class="ach${fresh.includes(a.id) ? ' fresh' : ''}"><span class="e">${a.e}</span><b>${a.name}</b><small>${a.hint}</small></div>`
+    : `<div class="ach lock"><span class="e">🔒</span><b>？？？</b><small>${a.hint}</small></div>`).join('');
+  $('wallModal').hidden = false;
+}
+$('wallBtn0').onclick = openWall; $('wallBtnR').onclick = openWall;
+$('wallClose').onclick = () => { $('wallModal').hidden = true; };
+$('wallModal').onclick = e => { if (e.target === $('wallModal')) $('wallModal').hidden = true; };
+
+/* ---------- 開始、再蹬一次 ---------- */
+function startGame() { ensureAudio(); $('titleScr').hidden = true; $('resultScr').hidden = true; resetRound(); }
+$('startBtn').onclick = startGame;
+$('againBtn').onclick = startGame;   // 零延遲重開
+function syncTitle() { const b = num('best'); $('best0').textContent = b > 0 ? `🏅 最佳紀錄 ${fmtM(b)} m・已發射 ${num('played')} 次` : ''; syncWallN(); }
+
+/* =====================================================================
+   畫圖
+   ===================================================================== */
+const COL = { fur: '#a8794c', dark: '#5e3d22', white: '#fff6ea', line: '#3b2414', pink: '#f4a6a0', nose: '#e57f7a' };
+
+/* ---------- 胖毛（第二階段換成去背 WebP 時，只要改這個函式） ----------
+   ctx 已經移到胖毛「腳底中心」、縮放成 1 單位＝1 世界單位，y 往下為正。
+   state.pose：'lie' 平躺蹬牆｜'fly' 飛行｜'sit' 像人一樣坐著｜'eat' 吃飼料｜'sleep' 睡著｜'box' 卡在紙箱｜'float' 游泳圈
+   state.kick：0～1 雙腳抖動強度；state.rot：飛行角度（弧度）；state.t：時間（做動畫）
+   換圖做法：依 pose 選一張 WebP，ctx.drawImage(img, -寬/2, -高, 寬, 高) 即可（飛行時先 rotate）。 */
+// 胖毛圖片（Nano Banana 生的貼紙，tools/切胖毛.py 切出來）：w＝在世界裡多寬（單位），ax＝腳底中心在圖的哪裡（左→右 0～1）
+// 圖還沒載好或載不到，就退回下面程式畫的版本（PLAYBOOK 6-8）。
+const SPR = {
+  lie:   { w: 1.7, ax: 0.38 },   // 平躺蹬牆：腳在圖的最左邊，要剛好碰到牆
+  fly:   { w: 1.75 },
+  sit:   { w: 1.35 },
+  eat:   { w: 1.85 },            // 圖裡自帶飼料碗
+  sleep: { w: 1.5 },
+  box:   { w: 1.35 },            // 圖裡自帶紙箱
+  float: { w: 1.5 },
+  fartShy: { w: 1.75 }, fartSmug: { w: 1.75 }, fartTail: { w: 1.75 },   // 放屁 3 姿勢：尷尬、得意、尾巴翹起來（飛行朝右）
+};
+const FART_ART = true;    // 放屁那 0.5 秒從 3 張隨機換一張（img/fatmao-fart*.webp）；false＝維持飛行圖
+const FART_POSES = ['fartShy', 'fartSmug', 'fartTail'];
+const IMG = {};
+for (const k of Object.keys(SPR)) { if (!FART_ART && FART_POSES.includes(k)) continue; const im = new Image(); im.onload = () => { IMG[k] = im; }; im.src = `img/fatmao-${k}.webp`; }
+/* 道具貼圖（美術第二輪，tools/切道具.py 產生）：w＝畫多寬（公尺單位），底部貼地、左右置中。圖還沒做好就用下面的向量畫法。 */
+const ITEM_ART = true;    // false＝不載入道具圖，全部用向量畫法
+const ITEM = { paste: { w: 1.35 }, robot: { w: 1.25 }, bowl: { w: 1.05 }, box: { w: 1.3 }, bed: { w: 1.75 }, board: {} };
+const IIMG = {};
+if (ITEM_ART) for (const k of Object.keys(ITEM)) { const im = new Image(); im.onload = () => { IIMG[k] = im; }; im.src = `img/item-${k}.webp`; }
+// 屁雲 3 朵（tools/切屁雲.py）：w＝畫多寬（公尺單位）。放屁時小→中→大換圖，大的那朵右邊的噴氣尾巴接在屁股上
+const CLOUD = { s: { w: 0.55 }, m: { w: 0.95 }, l: { w: 1.7 } };
+const CIMG = {};
+for (const k of Object.keys(CLOUD)) { const im = new Image(); im.onload = () => { CIMG[k] = im; }; im.src = `img/cloud-${k}.webp`; }
+function drawArt(k, p, cy) {   // 畫在目前原點：底部貼地（cy 給了就改成以 cy 為中心）
+  const im = IIMG[k]; if (!im) return false;
+  const w = ITEM[k].w * p, h = w * im.height / im.width;
+  ctx.drawImage(im, -w / 2, cy == null ? -h : cy - h / 2, w, h); return true;
+}
+
+// 貓窩夥伴：每次出場隨機抽一隻等家中的貓（data/partners.js），用到才載圖；圖還沒載好先用 🐱 頂著
+const PLIST = (typeof PARTNERS !== 'undefined' && Array.isArray(PARTNERS)) ? PARTNERS.filter(c => c && /^[a-z0-9]+$/.test(c.id) && c.name) : [];
+const PIMG = {};
+let lastPartner = '';
+function pickPartner() {
+  if (!PLIST.length) return null;
+  let c = PLIST[Math.floor(Math.random() * PLIST.length)];
+  if (c.id === lastPartner && PLIST.length > 1) c = PLIST[(PLIST.indexOf(c) + 1) % PLIST.length];
+  lastPartner = c.id;
+  if (!(c.id in PIMG)) { PIMG[c.id] = null; const im = new Image(); im.onload = () => { PIMG[c.id] = im; }; im.src = `img/partners/${c.id}.webp`; }
+  return c;
+}
+
+function drawFatMao(g, st) {
+  const t = st.t || 0;
+  const im = IMG[st.pose];
+  if (im) {
+    const sp = SPR[st.pose], w = sp.w, h = w * im.height / im.width;
+    g.save();
+    if (st.pose === 'fly' || FART_POSES.includes(st.pose)) { g.translate(0, -h / 2); g.rotate(-(st.rot || 0)); if (st.sq) g.scale(1 - st.sq * 0.6, 1 + st.sq); g.drawImage(im, -w / 2, -h / 2, w, h); }
+    else {
+      const j = st.kick ? Math.sin(t * 55) * 0.03 * st.kick : 0;   // 蓄力時雙腳抖（整張微抖）
+      const bob = st.pose === 'float' ? Math.sin(t * 3) * 0.04 : 0;  // 游泳圈上下漂
+      g.drawImage(im, -w * (sp.ax ?? 0.5) + j, -h + bob, w, h);
+    }
+    g.restore();
+    return;
+  }
+  g.save();
+  g.lineJoin = g.lineCap = 'round'; g.lineWidth = 0.04; g.strokeStyle = COL.line;
+  const ell = (x, y, rx, ry, fill, rot = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); g.fillStyle = fill; g.fill(); g.stroke(); };
+  const stripes = (pts) => { g.save(); g.strokeStyle = COL.dark; g.lineWidth = 0.07; for (const [x1, y1, x2, y2] of pts) { g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo((x1 + x2) / 2 + 0.05, (y1 + y2) / 2, x2, y2); g.stroke(); } g.restore(); };
+  const tail = (pts, w = 0.15) => { g.save(); g.lineWidth = w + 0.08; g.strokeStyle = COL.line; g.beginPath(); g.moveTo(pts[0], pts[1]); g.bezierCurveTo(pts[2], pts[3], pts[4], pts[5], pts[6], pts[7]); g.stroke(); g.lineWidth = w; g.strokeStyle = COL.fur; g.stroke(); g.restore(); };
+  const pose = st.pose;
+
+  if (pose === 'fly') {
+    g.translate(0, -0.38); g.rotate(-(st.rot || 0));
+    tail([-0.55, -0.05, -0.85, -0.1, -0.95, -0.3, -1.12, -0.22 + Math.sin(t * 20) * 0.08]);
+    ell(-0.72, 0.16, 0.24, 0.09, COL.fur); ell(-0.92, 0.17, 0.07, 0.07, COL.white);          // 後腳往後伸
+    ell(-0.68, 0.24, 0.22, 0.08, COL.fur);
+    ell(0, 0, 0.62, 0.36, COL.fur);                                                        // 身體
+    g.save(); g.beginPath(); g.ellipse(0, 0, 0.6, 0.34, 0, 0, Math.PI * 2); g.clip();
+    ell(0.08, 0.2, 0.48, 0.2, COL.white); g.restore();                                     // 白胸肚
+    stripes([[-0.35, -0.33, -0.28, -0.08], [-0.12, -0.36, -0.05, -0.1], [0.1, -0.35, 0.15, -0.12]]);
+    ell(0.72, 0.14, 0.26, 0.09, COL.fur); ell(0.95, 0.13, 0.08, 0.07, COL.white);           // 前腳往前伸（超人飛）
+    headSide(g, 0.62, -0.17, 0.3, 0, false, t);
+  } else if (pose === 'lie' || pose === 'sleep' || pose === 'float') {
+    const closed = pose !== 'lie', kick = st.kick || 0;
+    const j = Math.sin(t * 55) * 0.05 * kick;
+    if (pose === 'float') { g.save(); g.lineWidth = 0.16; g.strokeStyle = '#ff5a4f'; g.setLineDash([0.18, 0.12]); g.beginPath(); g.ellipse(0, -0.3, 0.78, 0.22, 0, 0, Math.PI * 2); g.stroke(); g.setLineDash([]); g.restore(); }
+    tail([-0.5, -0.12, -0.7, -0.02, -0.4, 0.0, -0.15, -0.02], 0.13);
+    ell(-0.55 + j, -0.4, 0.14, 0.075, COL.fur); ell(-0.66 + j, -0.4, 0.05, 0.06, COL.white); // 雙腳抵牆
+    ell(-0.55 - j, -0.24, 0.14, 0.075, COL.fur); ell(-0.66 - j, -0.24, 0.05, 0.06, COL.white);
+    ell(0, -0.3, 0.6, 0.3, COL.fur);                                                       // 仰躺的身體
+    g.save(); g.beginPath(); g.ellipse(0, -0.3, 0.58, 0.28, 0, 0, Math.PI * 2); g.clip();
+    ell(0.02, -0.48, 0.46, 0.2, COL.white); g.restore();                                   // 肚子朝上
+    stripes([[-0.3, -0.1, -0.25, -0.24], [-0.05, -0.05, 0.0, -0.2], [0.2, -0.06, 0.24, -0.2]]);
+    ell(0.28, -0.64, 0.07, 0.12, COL.fur, -0.4); ell(0.45, -0.6, 0.07, 0.11, COL.fur, -0.2); // 前爪舉在空中
+    headSide(g, 0.68, -0.36, 0.29, -1.0, closed, t);
+    if (pose === 'sleep') { g.fillStyle = COL.line; g.font = 'bold 0.3px sans-serif'; g.fillText('Z', 0.8, -0.85 - (t % 1) * 0.2); g.font = 'bold 0.2px sans-serif'; g.fillText('z', 1.05, -1.05 - (t % 1) * 0.2); }
+  } else if (pose === 'sit' || pose === 'box') {
+    if (pose === 'sit') {
+      tail([-0.2, -0.06, -0.5, -0.02, -0.7, -0.04, -0.78, -0.2], 0.13);
+      ell(0, -0.5, 0.42, 0.5, COL.fur);                                                    // 像人一樣坐著的身體
+      ell(0.03, -0.45, 0.27, 0.36, COL.white);                                             // 白胸
+      stripes([[-0.38, -0.7, -0.24, -0.62], [-0.4, -0.45, -0.26, -0.38]]);
+      ell(0.12, -0.08, 0.3, 0.1, COL.fur, 0.05); ell(0.4, -0.08, 0.08, 0.07, COL.white);   // 後腳往前伸
+      ell(-0.14, -0.07, 0.28, 0.1, COL.fur, -0.05); ell(-0.4, -0.07, 0.08, 0.07, COL.white);
+      ell(-0.12, -0.55, 0.08, 0.16, COL.fur, 0.6); ell(0.18, -0.55, 0.08, 0.16, COL.fur, -0.6); // 前爪放肚子上
+      headFront(g, 0.02, -1.12, 0.33, false);
+    } else {
+      headFront(g, 0, -0.78, 0.3, false);
+      g.fillStyle = '#c89356'; g.fillRect(-0.55, -0.75, 1.1, 0.75); g.strokeRect(-0.55, -0.75, 1.1, 0.75);   // 紙箱正面
+      g.beginPath(); g.moveTo(-0.55, -0.75); g.lineTo(-0.8, -0.95); g.lineTo(-0.35, -0.95); g.closePath(); g.fillStyle = '#b07c43'; g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(0.55, -0.75); g.lineTo(0.8, -0.95); g.lineTo(0.35, -0.95); g.closePath(); g.fill(); g.stroke();
+      g.strokeStyle = 'rgba(59,36,20,.4)'; g.beginPath(); g.moveTo(-0.2, -0.75); g.lineTo(-0.2, -0.45); g.moveTo(0.2, -0.75); g.lineTo(0.2, -0.45); g.stroke();
+    }
+  } else if (pose === 'eat') {
+    tail([-0.5, -0.2, -0.8, -0.2, -0.85, -0.45, -0.7, -0.6], 0.13);
+    ell(-0.08, -0.3, 0.56, 0.3, COL.fur);
+    g.save(); g.beginPath(); g.ellipse(-0.08, -0.3, 0.54, 0.28, 0, 0, Math.PI * 2); g.clip(); ell(0, -0.08, 0.4, 0.14, COL.white); g.restore();
+    stripes([[-0.4, -0.56, -0.35, -0.35], [-0.18, -0.6, -0.12, -0.38], [0.04, -0.58, 0.08, -0.38]]);
+    ell(0.3, -0.06, 0.14, 0.07, COL.fur); ell(-0.4, -0.06, 0.14, 0.07, COL.fur);
+    headSide(g, 0.48, -0.28 + Math.sin(t * 18) * 0.03, 0.29, 0.45, true, t);               // 頭埋進碗裡狂吃
+  }
+  g.restore();
+}
+function headSide(g, x, y, r, ang, closed, t) {
+  g.save(); g.translate(x, y); g.rotate(ang); const s = r / 0.3; g.scale(s, s);
+  g.lineWidth = 0.04;
+  const tri = (a, b, c, fill) => { g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineTo(...c); g.closePath(); g.fillStyle = fill; g.fill(); g.stroke(); };
+  tri([-0.2, -0.16], [-0.12, -0.38], [0.02, -0.22], COL.fur); tri([0.04, -0.24], [0.16, -0.38], [0.24, -0.12], COL.fur);
+  g.beginPath(); g.arc(0, 0, 0.3, 0, Math.PI * 2); g.fillStyle = COL.fur; g.fill(); g.stroke();
+  g.beginPath(); g.ellipse(0.12, 0.12, 0.16, 0.11, 0, 0, Math.PI * 2); g.fillStyle = COL.white; g.fill();
+  g.strokeStyle = COL.dark; g.lineWidth = 0.035; g.beginPath(); g.moveTo(-0.1, -0.24); g.lineTo(-0.06, -0.15); g.moveTo(0, -0.27); g.lineTo(0, -0.17); g.moveTo(0.1, -0.24); g.lineTo(0.06, -0.15); g.stroke();
+  g.strokeStyle = COL.line; g.fillStyle = COL.line;
+  for (const ex of [0.02, 0.19]) {
+    if (closed) { g.beginPath(); g.arc(ex, -0.04, 0.045, 0.1, Math.PI - 0.1); g.stroke(); }
+    else { g.beginPath(); g.arc(ex, -0.05, 0.05, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(ex + 0.015, -0.065, 0.017, 0, Math.PI * 2); g.fill(); g.fillStyle = COL.line; }
+  }
+  g.fillStyle = COL.nose; g.beginPath(); g.moveTo(0.22, 0.05); g.lineTo(0.28, 0.05); g.lineTo(0.25, 0.09); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(0.25, 0.09); g.quadraticCurveTo(0.22, 0.15, 0.17, 0.12); g.moveTo(0.25, 0.09); g.quadraticCurveTo(0.28, 0.15, 0.32, 0.12); g.stroke();
+  g.restore();
+}
+function headFront(g, x, y, r, closed) {
+  g.save(); g.translate(x, y); const s = r / 0.3; g.scale(s, s); g.lineWidth = 0.04;
+  const tri = (a, b, c) => { g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineTo(...c); g.closePath(); g.fillStyle = COL.fur; g.fill(); g.stroke(); };
+  tri([-0.28, -0.1], [-0.24, -0.38], [-0.06, -0.26]); tri([0.28, -0.1], [0.24, -0.38], [0.06, -0.26]);
+  g.beginPath(); g.ellipse(0, 0, 0.33, 0.29, 0, 0, Math.PI * 2); g.fillStyle = COL.fur; g.fill(); g.stroke();
+  g.beginPath(); g.ellipse(0, 0.12, 0.17, 0.12, 0, 0, Math.PI * 2); g.fillStyle = COL.white; g.fill();
+  g.strokeStyle = COL.dark; g.lineWidth = 0.035; g.beginPath(); g.moveTo(-0.08, -0.25); g.lineTo(-0.05, -0.15); g.moveTo(0, -0.27); g.lineTo(0, -0.16); g.moveTo(0.08, -0.25); g.lineTo(0.05, -0.15); g.stroke();
+  g.fillStyle = COL.line; g.strokeStyle = COL.line;
+  for (const ex of [-0.12, 0.12]) { if (closed) { g.beginPath(); g.arc(ex, -0.03, 0.045, 0.1, Math.PI - 0.1); g.stroke(); } else { g.beginPath(); g.arc(ex, -0.04, 0.05, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(ex + 0.015, -0.055, 0.017, 0, Math.PI * 2); g.fill(); g.fillStyle = COL.line; } }
+  g.fillStyle = COL.nose; g.beginPath(); g.moveTo(-0.035, 0.06); g.lineTo(0.035, 0.06); g.lineTo(0, 0.1); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(0, 0.1); g.quadraticCurveTo(-0.03, 0.16, -0.08, 0.13); g.moveTo(0, 0.1); g.quadraticCurveTo(0.03, 0.16, 0.08, 0.13); g.stroke();
+  g.restore();
+}
+
+/* ---------- Emoji 快取（每次畫字很慢，先畫進小畫布） ---------- */
+const emoCache = new Map();
+function emoji(ch, x, y, px) {
+  px = Math.max(8, Math.round(px / 4) * 4);
+  const key = ch + px; let c = emoCache.get(key);
+  if (!c) {
+    c = document.createElement('canvas'); const s = Math.ceil(px * 1.3 * DPR); c.width = c.height = s;
+    const g = c.getContext('2d'); g.font = `${px * DPR}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, s / 2, s / 2 + px * DPR * 0.06);
+    if (emoCache.size > 80) emoCache.clear(); emoCache.set(key, c);
+  }
+  const s = c.width / DPR; ctx.drawImage(c, x - s / 2, y - s / 2, s, s);
+}
+
+/* ---------- 視差剪影 ---------- */
+function rng(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+const SIL = {
+  bld(g, x, b, h, w) { g.fillRect(x, b - h, w, h); },
+  win(g, x, b, h, w) { g.fillRect(x, b - h, w, h); g.save(); g.fillStyle = 'rgba(255,255,255,.18)'; for (let yy = b - h + 8; yy < b - 10; yy += 14) for (let xx = x + 6; xx < x + w - 8; xx += 12) g.fillRect(xx, yy, 5, 7); g.restore(); },
+  arcade(g, x, b, h, w) { g.fillRect(x, b - h, w, h - h * 0.22); for (let i = 0; i <= 3; i++) g.fillRect(x + i * (w - 6) / 3, b - h * 0.24, 6, h * 0.24); g.fillRect(x + w * 0.7, b - h - 26, 10, 30); },
+  sign(g, x, b, h) { g.fillRect(x, b - h, 3, h); g.fillRect(x - 10, b - h, 22, h * 0.45); },
+  t85(g, x, b, h) {                         // 85 大樓：兩腳＋中間高塔
+    const w = h * 0.36;
+    g.beginPath(); g.moveTo(x, b); g.lineTo(x, b - h * 0.55); g.lineTo(x + w * 0.5, b - h * 0.82); g.lineTo(x + w, b - h * 0.55); g.lineTo(x + w, b);
+    g.lineTo(x + w * 0.68, b); g.lineTo(x + w * 0.68, b - h * 0.35); g.lineTo(x + w * 0.32, b - h * 0.35); g.lineTo(x + w * 0.32, b); g.closePath(); g.fill();
+    g.fillRect(x + w * 0.38, b - h * 0.95, w * 0.24, h * 0.2); g.fillRect(x + w * 0.48, b - h, w * 0.04, h * 0.08);
+  },
+  crane(g, x, b, h) {                       // 貨櫃吊車
+    const w = h * 0.5; g.fillRect(x, b - h * 0.75, 6, h * 0.75); g.fillRect(x + w, b - h * 0.75, 6, h * 0.75);
+    g.fillRect(x - w * 0.5, b - h * 0.78, w * 2.2, 8); g.beginPath(); g.moveTo(x, b - h * 0.78); g.lineTo(x + w * 0.5, b - h); g.lineTo(x + w + 6, b - h * 0.78); g.lineTo(x + w * 0.5, b - h * 0.92); g.closePath(); g.fill();
+  },
+  boxes(g, x, b, h, w) { for (let i = 0; i < 3; i++) for (let j = 0; j < 2 - (i % 2); j++) g.fillRect(x + i * w / 3, b - (j + 1) * h * 0.3, w / 3 - 3, h * 0.3 - 3); },
+  t101(g, x, b, h) {                        // 台北 101：一節一節往上收
+    const w = h * 0.16; g.fillRect(x - w * 0.35, b - h * 0.28, w * 1.7, h * 0.28);
+    for (let i = 0; i < 8; i++) { const yy = b - h * 0.28 - i * h * 0.075; g.beginPath(); g.moveTo(x, yy); g.lineTo(x - w * 0.12, yy - h * 0.075); g.lineTo(x + w * 1.12, yy - h * 0.075); g.lineTo(x + w, yy); g.closePath(); g.fill(); }
+    g.fillRect(x + w * 0.3, b - h * 0.95, w * 0.4, h * 0.07); g.fillRect(x + w * 0.47, b - h, w * 0.06, h * 0.06);
+  },
+  viaduct(g, x, b, h, w) { g.fillRect(x, b - h, w, 8); for (let i = 0; i < w; i += 60) g.fillRect(x + i + 20, b - h, 10, h); },
+  hsr(g, x, b, h, w) { SIL.viaduct(g, x, b, h, w); g.save(); g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.roundRect ? g.roundRect(x + w * 0.1, b - h - 16, w * 0.75, 15, [10, 3, 3, 10]) : g.rect(x + w * 0.1, b - h - 16, w * 0.75, 15); g.fill(); g.fillStyle = '#e8772e'; g.fillRect(x + w * 0.1, b - h - 6, w * 0.75, 3); g.restore(); },
+  field(g, x, b, h, w) { g.save(); g.globalAlpha *= 0.6; g.fillRect(x, b - 6, w, 6); g.restore(); },
+  tree(g, x, b, h) { g.fillRect(x - 3, b - h * 0.4, 6, h * 0.4); g.beginPath(); g.arc(x, b - h * 0.6, h * 0.3, 0, Math.PI * 2); g.fill(); },
+  palm(g, x, b, h) { g.fillRect(x - 3, b - h, 6, h); for (let i = 0; i < 5; i++) { g.beginPath(); g.ellipse(x + Math.cos(i * 1.25 + 0.3) * h * 0.18, b - h + Math.sin(i * 1.25 + 0.3) * h * 0.05 - 2, h * 0.2, h * 0.05, i * 1.25 + 0.3, 0, Math.PI * 2); g.fill(); } },
+  turkey(g, x, b, h) { g.fillRect(x, b - h, 4, h); g.save(); g.fillStyle = '#f3e1b3'; g.fillRect(x - 34, b - h - 4, 72, 24); g.fillStyle = '#c0392b'; g.font = 'bold 13px sans-serif'; g.textAlign = 'center'; g.fillText('火雞肉飯', x + 2, b - h + 13); g.restore(); },
+  hills(g, x, b, h, w) { g.beginPath(); g.moveTo(x, b); g.quadraticCurveTo(x + w * 0.25, b - h, x + w * 0.5, b - h * 0.4); g.quadraticCurveTo(x + w * 0.75, b - h * 0.9, x + w, b); g.closePath(); g.fill(); },
+  light(g, x, b, h) { g.beginPath(); g.moveTo(x - h * 0.08, b); g.lineTo(x - h * 0.05, b - h * 0.8); g.lineTo(x + h * 0.05, b - h * 0.8); g.lineTo(x + h * 0.08, b); g.closePath(); g.fill(); g.fillRect(x - h * 0.07, b - h * 0.95, h * 0.14, h * 0.15); g.save(); g.fillStyle = '#ffe14d'; g.fillRect(x - h * 0.04, b - h * 0.92, h * 0.08, h * 0.08); g.restore(); g.save(); g.globalAlpha *= 0.7; g.beginPath(); g.ellipse(x, b, h * 0.3, h * 0.06, 0, Math.PI, 0); g.fill(); g.restore(); },
+  gull(g, x, b, h) { g.save(); g.lineWidth = 3; g.strokeStyle = g.fillStyle; g.beginPath(); g.moveTo(x - 12, b - h); g.quadraticCurveTo(x - 6, b - h - 8, x, b - h); g.quadraticCurveTo(x + 6, b - h - 8, x + 12, b - h); g.stroke(); g.restore(); },
+  isle(g, x, b, h, w) { g.beginPath(); g.ellipse(x + w / 2, b, w / 2, h, 0, Math.PI, 0); g.fill(); },
+  fuji(g, x, b, h) { const w = h * 1.6; g.beginPath(); g.moveTo(x, b); g.lineTo(x + w * 0.42, b - h); g.lineTo(x + w * 0.58, b - h); g.lineTo(x + w, b); g.closePath(); g.fill(); g.save(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(x + w * 0.42, b - h); g.lineTo(x + w * 0.58, b - h); g.lineTo(x + w * 0.66, b - h * 0.7); g.lineTo(x + w * 0.56, b - h * 0.78); g.lineTo(x + w * 0.5, b - h * 0.7); g.lineTo(x + w * 0.42, b - h * 0.8); g.lineTo(x + w * 0.34, b - h * 0.7); g.closePath(); g.fill(); g.restore(); },
+  pyramid(g, x, b, h) { g.beginPath(); g.moveTo(x, b); g.lineTo(x + h, b - h); g.lineTo(x + h * 2, b); g.closePath(); g.fill(); g.beginPath(); g.moveTo(x + h * 1.6, b); g.lineTo(x + h * 2.2, b - h * 0.6); g.lineTo(x + h * 2.8, b); g.closePath(); g.fill(); },
+  liberty(g, x, b, h) { const w = h * 0.22; g.fillRect(x - w, b - h * 0.35, w * 2, h * 0.35); g.fillRect(x - w * 0.6, b - h * 0.4, w * 1.2, h * 0.06); g.beginPath(); g.moveTo(x - w * 0.45, b - h * 0.4); g.lineTo(x - w * 0.3, b - h * 0.82); g.lineTo(x + w * 0.3, b - h * 0.82); g.lineTo(x + w * 0.45, b - h * 0.4); g.closePath(); g.fill(); g.beginPath(); g.arc(x, b - h * 0.86, w * 0.2, 0, Math.PI * 2); g.fill(); g.fillRect(x + w * 0.2, b - h, w * 0.14, h * 0.22); g.save(); g.fillStyle = '#ffcf4d'; g.beginPath(); g.arc(x + w * 0.27, b - h, w * 0.13, 0, Math.PI * 2); g.fill(); g.restore(); for (let i = -2; i <= 2; i++) g.fillRect(x + i * w * 0.1 - 1, b - h * 0.96, 2, h * 0.06); },
+  window(g, x, b, h) { g.save(); g.fillStyle = '#bfe6ff'; g.fillRect(x, b - h, h * 0.8, h * 0.6); g.strokeStyle = '#c9a77c'; g.lineWidth = 6; g.strokeRect(x, b - h, h * 0.8, h * 0.6); g.beginPath(); g.moveTo(x + h * 0.4, b - h); g.lineTo(x + h * 0.4, b - h * 0.4); g.stroke(); g.restore(); },
+  cattree(g, x, b, h) { g.fillRect(x - 5, b - h, 10, h); g.fillRect(x - h * 0.22, b - h, h * 0.44, 10); g.fillRect(x - h * 0.3, b - h * 0.55, h * 0.36, 10); g.fillRect(x - h * 0.2, b - 10, h * 0.4, 10); },
+};
+// 每個里程碑的遠景（far）與近景（near）：[形狀, 機率, 參數]
+function layerShapes(zi, layer, tile, TW, hs) {
+  const r = rng(tile * 7919 + zi * 104729 + layer * 31), out = [];
+  const add = (k, x, h, w) => out.push([k, x * TW, h * hs, (w || 0) * TW]);
+  if (layer === 0) {   // 遠景
+    switch (zi) {
+      case 0: add('window', 0.25 + r() * 0.3, 0.3); break;
+      case 1: add('hills', 0, 0.25 + r() * 0.15, 1); break;
+      case 2: for (let i = 0; i < 4; i++) add('win', i * 0.25 + r() * 0.05, 0.25 + r() * 0.3, 0.16); break;
+      case 3: if (tile % 3 === 0) add('t85', 0.3, 0.85); for (let i = 0; i < 3; i++) add('win', i * 0.33 + r() * 0.1, 0.2 + r() * 0.2, 0.14); break;
+      case 4: add('hills', 0, 0.3 + r() * 0.15, 1); break;
+      case 5: if (tile % 3 === 1) add('t101', 0.4, 0.95); for (let i = 0; i < 3; i++) add('win', i * 0.33 + r() * 0.08, 0.2 + r() * 0.25, 0.13); break;
+      case 6: if (r() < 0.6) add('isle', r() * 0.6, 0.05 + r() * 0.05, 0.3); break;
+      case 7: add(['fuji', 'pyramid', 'liberty'][((tile % 3) + 3) % 3], 0.25, 0.6); break;
+    }
+  } else {             // 近景
+    switch (zi) {
+      case 0: add('cattree', 0.2 + r() * 0.5, 0.3); break;
+      case 1: add('tree', 0.2 + r() * 0.2, 0.3); add('tree', 0.65 + r() * 0.2, 0.22); break;
+      case 2: add('arcade', 0.05, 0.38 + r() * 0.1, 0.42); add('arcade', 0.52, 0.3 + r() * 0.15, 0.42); add('sign', 0.48, 0.3); break;
+      case 3: add('crane', 0.15 + r() * 0.2, 0.55); add('boxes', 0.6, 0.35, 0.3); break;
+      case 4: add('field', 0, 0, 1); if (r() < 0.5) add('turkey', 0.3 + r() * 0.4, 0.22); else add('tree', 0.5, 0.25); if (tile % 2 === 0) add('hsr', 0, 0.28, 1); break;
+      case 5: add('viaduct', 0, 0.2, 1); add('win', 0.1 + r() * 0.3, 0.35 + r() * 0.2, 0.2); break;
+      case 6: if (r() < 0.35) add('light', 0.5, 0.4); add('gull', r(), 0.5 + r() * 0.3); add('gull', r(), 0.6 + r() * 0.2); break;
+      case 7: add('palm', 0.2 + r() * 0.5, 0.4); break;
+    }
+  }
+  return out;
+}
+function drawLayer(zi, layer, alpha) {
+  const f = layer === 0 ? 0.12 : 0.35;               // 視差速度
+  const TW = Math.max(380, W * 0.6), hs = Math.min(GY0, Math.max(W, H) * 0.42);   // 剪影大小：直式手機不要大到蓋滿畫面
+  const base = sy(0) + (layer === 0 ? -cam.y * cam.ppw * 0.75 : -cam.y * cam.ppw * 0.4);
+  const off = cam.x * cam.ppw * f;
+  const t0 = Math.floor(off / TW) - 1, t1 = Math.floor((off + W) / TW) + 1;
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.fillStyle = layer === 0 ? (zi === 0 ? '#e4cfae' : 'rgba(70,96,130,.35)') : (zi === 0 ? '#c9a77c' : 'rgba(45,62,88,.55)');
+  for (let tile = t0; tile <= t1; tile++) {
+    const x0 = tile * TW - off;
+    for (const [k, x, h, w] of layerShapes(zi, layer, tile, TW, hs)) SIL[k](ctx, x0 + x, base, h, w);
+  }
+  ctx.restore();
+}
+function lerpCol(a, b, t) { const p = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; }
+
+/* ---------- 地面 ---------- */
+const GROUND = {
+  tile:   { top: '#f3ead8', body: '#d8c4a2' },
+  brick:  { top: '#b5654a', body: '#8a4b36' },
+  road:   { top: '#5d5d63', body: '#46464b' },
+  harbor: { top: '#a3a29a', body: '#7e7d76' },
+  farm:   { top: '#6f6c66', body: '#79a84e' },
+  city:   { top: '#55575e', body: '#404248' },
+  sea:    { top: '#3d93d6', body: '#2369a8' },
+  world:  { top: '#6a5f55', body: '#c9a06a' },
+};
+function drawGround() {
+  const x0 = cam.x - 1, x1 = cam.x + W / cam.ppw + 1, gy = sy(0), band = 0.45 * cam.ppw;
+  for (let i = 0; i < ZONES.length; i++) {
+    const a = Math.max(x0, i === 0 ? -50 : ZX[i]), b = Math.min(x1, i + 1 < ZX.length ? ZX[i + 1] : 1e9);
+    if (a >= b) continue;
+    const gt = ZONES[i].ground, col = GROUND[gt], A = sx(a), B = sx(b);
+    ctx.fillStyle = col.body; ctx.fillRect(A, gy, B - A + 1, H - gy + 2);
+    ctx.fillStyle = col.top; ctx.fillRect(A, gy, B - A + 1, band);
+    const step = gt === 'tile' ? 0.5 : gt === 'sea' ? 1.5 : 2;
+    for (let x = Math.floor(a / step) * step; x < b; x += step) {
+      const X = sx(x), s = step * cam.ppw;
+      if (gt === 'tile') {   // 復古花磁磚
+        const k = Math.round(x / step) & 1; ctx.fillStyle = k ? '#7fb8a8' : '#f3ead8'; ctx.fillRect(X, gy, s, band);
+        ctx.fillStyle = k ? '#f3ead8' : '#d9634e'; const cx = X + s / 2, cy = gy + band / 2, rr = s * 0.13;
+        for (let q = 0; q < 4; q++) { ctx.beginPath(); ctx.arc(cx + Math.cos(q * Math.PI / 2) * rr, cy + Math.sin(q * Math.PI / 2) * rr * 0.8, rr * 0.75, 0, Math.PI * 2); ctx.fill(); }
+      } else if (gt === 'road' || gt === 'city' || gt === 'farm') {
+        ctx.fillStyle = gt === 'farm' ? '#e6d86a' : '#f1f1f1'; ctx.fillRect(X, gy + band * 0.45, s * 0.5, band * 0.12);
+      } else if (gt === 'harbor') {
+        ctx.fillStyle = '#e9c53a'; ctx.fillRect(X, gy + band * 0.4, s * 0.6, band * 0.14);
+        ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(X, gy, 2, band);
+      } else if (gt === 'brick') {
+        ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(X, gy, 2, band); ctx.fillRect(X + s / 2, gy + band / 2, 2, band / 2); ctx.fillRect(X, gy + band / 2 - 1, s, 2);
+      } else if (gt === 'sea') {
+        ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 3; const ph = Math.sin(S.t * 3 + x) * 0.15 * cam.ppw;
+        ctx.beginPath(); ctx.moveTo(X, gy + band * 0.3 + ph); ctx.quadraticCurveTo(X + s * 0.25, gy - band * 0.1 + ph, X + s * 0.5, gy + band * 0.3 + ph); ctx.stroke();
+      } else if (gt === 'world') {
+        ctx.fillStyle = '#e3b74c'; ctx.fillRect(X, gy + band * 0.45, s * 0.4, band * 0.1);
+      }
+    }
+  }
+  // 起點：左側白牆
+  if (sx(0) > -10) {
+    ctx.fillStyle = '#fbfaf6'; ctx.fillRect(sx(-30), sy(30), sx(0) - sx(-30), sy(0) - sy(30));
+    ctx.fillStyle = '#e0dbd0'; ctx.fillRect(sx(0) - 4, sy(30), 4, sy(0) - sy(30));
+    ctx.fillStyle = '#cfc6b6'; ctx.fillRect(sx(-30), sy(0.25), sx(0) - sx(-30), sy(0) - sy(0.25));
+  }
+  drawDoor(ZX[1]);                                   // 貓窩大門（5 公尺處）
+  if (S.home) { drawDoor(S.home.x - 1.1); drawItem({ type: 'bed', x: S.home.x, y: 0, hit: false }); }   // 繞回日暖：終點的大門和軟墊
+}
+function drawDoor(dx) {
+  if (sx(dx) > -200 && sx(dx) < W + 200) {
+    const L = sx(dx - 0.2), T = sy(3.2), wpx = 0.4 * cam.ppw;
+    ctx.fillStyle = '#8a5a35'; ctx.fillRect(L, T, wpx, sy(0) - T); ctx.fillRect(L + 2.2 * cam.ppw, T, wpx, sy(0) - T); ctx.fillRect(L, T, 2.6 * cam.ppw, wpx);
+    ctx.fillStyle = '#fff6e5'; ctx.strokeStyle = '#8a5a35'; ctx.lineWidth = 3;
+    const sw = 3.2 * cam.ppw, sh = 0.75 * cam.ppw, SX = L - 0.3 * cam.ppw, SY = T - sh - 4;
+    ctx.fillRect(SX, SY, sw, sh); ctx.strokeRect(SX, SY, sw, sh);
+    ctx.fillStyle = '#c9531a'; ctx.font = `900 ${Math.max(9, sh * 0.42)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('日日暖暖中途貓窩', SX + sw / 2, SY + sh / 2 + 1);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  }
+}
+
+/* ---------- 跳台、道具 ---------- */
+function drawRamp() {
+  if (sx(RAMP_X) < -100 || sx(RAMP_X) > W + 100) return;
+  const a = S.ang * Math.PI / 180, tx = RAMP_X + Math.cos(a) * RAMP_L, ty = Math.sin(a) * RAMP_L;
+  ctx.fillStyle = '#d8b07a'; ctx.strokeStyle = '#7a5530'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(sx(RAMP_X), sy(0)); ctx.lineTo(sx(tx), sy(ty)); ctx.lineTo(sx(tx), sy(0)); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.save(); ctx.translate(sx(RAMP_X), sy(0)); ctx.rotate(-a);
+  const L = RAMP_L * cam.ppw, T = 0.14 * cam.ppw;
+  if (IIMG.board) { const im = IIMG.board, w = L * 1.15, h = w * im.height / im.width; ctx.save(); ctx.rotate(0.32); ctx.drawImage(im, -0.1 * L, -h * 0.62, w, h); ctx.restore(); }   // 貓抓板貼圖（原圖斜 18°，轉平再貼在跳台上）
+  else {
+    ctx.fillStyle = '#b98a52'; ctx.fillRect(0, -T, L, T); ctx.strokeRect(0, -T, L, T);
+    ctx.strokeStyle = 'rgba(90,60,30,.55)'; ctx.lineWidth = 1.5; for (let i = 4; i < L; i += 5) { ctx.beginPath(); ctx.moveTo(i, -T); ctx.lineTo(i, 0); ctx.stroke(); }   // 瓦楞紙紋路
+  }
+  ctx.restore();
+  if (phase === 'angle' || phase === 'power') {   // 角度指示箭頭
+    const len = 2.2;
+    ctx.save(); ctx.strokeStyle = 'rgba(255,90,60,.9)'; ctx.lineWidth = 4; ctx.setLineDash([8, 7]);
+    ctx.beginPath(); ctx.moveTo(sx(tx), sy(ty)); ctx.lineTo(sx(tx + Math.cos(a) * len), sy(ty + Math.sin(a) * len)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(255,90,60,.95)'; const hx = sx(tx + Math.cos(a) * len), hy = sy(ty + Math.sin(a) * len);
+    ctx.translate(hx, hy); ctx.rotate(-a); ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-6, -8); ctx.lineTo(-6, 8); ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+}
+function drawItem(it) {
+  const X = sx(it.x), Y = sy(it.y), p = cam.ppw;
+  if (X < -3 * p || X > W + 3 * p) return;
+  ctx.save(); ctx.translate(X, Y);
+  if (it.fly) ctx.rotate(it.fly.r);
+  if (it.hit && !it.fly && ((it.type === 'bowl' && IMG.eat) || (it.type === 'box' && IMG.box))) { ctx.restore(); return; }   // 胖毛圖片自帶碗、紙箱
+  ctx.lineWidth = 2; ctx.strokeStyle = '#3b2414';
+  switch (it.type) {
+    case 'tile':
+      if (it.hit) { ctx.globalAlpha = 0.5; }
+      ctx.fillStyle = 'rgba(140,210,255,.75)'; ctx.fillRect(-1.5 * p, -0.07 * p, 3 * p, 0.09 * p);
+      ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillRect(-1.1 * p, -0.06 * p, 0.5 * p, 0.03 * p); ctx.fillRect(0.3 * p, -0.06 * p, 0.3 * p, 0.03 * p);
+      emoji('💧', 0, -0.45 * p, 0.5 * p); break;
+    case 'paste':
+      if (it.hit) break;
+      ctx.rotate((IIMG.paste ? 0 : -0.35) + Math.sin(S.t * 4) * 0.1);   // 貼圖本身已經是斜的
+      ctx.fillStyle = 'rgba(255,225,80,.35)'; ctx.beginPath(); ctx.arc(0, 0, 0.75 * p, 0, Math.PI * 2); ctx.fill();
+      if (drawArt('paste', p, 0)) break;
+      ctx.fillStyle = '#ff8fb1'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-0.5 * p, -0.15 * p, p, 0.3 * p, 0.08 * p) : ctx.rect(-0.5 * p, -0.15 * p, p, 0.3 * p); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = `900 ${Math.max(8, 0.17 * p)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('肉泥', 0, 0); break;
+    case 'robot':
+      if (it.hit) break;
+      drawRobot(0, 0, p); break;
+    case 'partner':
+      ctx.fillStyle = '#f4b9c8'; ctx.beginPath(); ctx.ellipse(0, -0.08 * p, 0.6 * p, 0.12 * p, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (it.cat && PIMG[it.cat.id]) {                // 真貓貼紙（等家中的貓）
+        const im = PIMG[it.cat.id], h = 1.25 * p, w = h * im.width / im.height;
+        ctx.drawImage(im, -w / 2, -h - 0.04 * p, w, h);
+        ctx.font = `900 ${Math.max(10, 0.24 * p)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const tw = ctx.measureText(it.cat.name).width + 0.2 * p, ty = -h - 0.26 * p;
+        ctx.fillStyle = 'rgba(59,36,20,.85)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-tw / 2, ty - 0.17 * p, tw, 0.34 * p, 0.17 * p) : ctx.rect(-tw / 2, ty - 0.17 * p, tw, 0.34 * p); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.fillText(it.cat.name, 0, ty + 1);
+      } else emoji('🐱', 0, -0.62 * p, 0.95 * p);
+      if (it.punchT > 0) emoji('👊', 0.55 * p, -0.75 * p, 0.7 * p);
+      break;
+    case 'updraft': {
+      const h = 9 * p;
+      ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(-1.5 * p, -h, 3 * p, h);
+      ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 3;
+      for (let i = 0; i < 5; i++) { const yy = -((S.t * 4 * p + i * h / 5) % h); ctx.beginPath(); ctx.moveTo(-0.5 * p, yy + 0.3 * p); ctx.lineTo(0, yy); ctx.lineTo(0.5 * p, yy + 0.3 * p); ctx.stroke(); }
+      emoji('🌀', 0, -0.4 * p, 0.7 * p); break;
+    }
+    case 'bowl':
+      if (drawArt('bowl', p)) break;
+      ctx.fillStyle = '#8a5a35'; ctx.beginPath(); ctx.ellipse(0, -0.42 * p, 0.45 * p, 0.14 * p, 0, Math.PI, 0); ctx.fill();
+      for (let i = -3; i <= 3; i++) { ctx.fillStyle = i % 2 ? '#a86c3c' : '#c98a4f'; ctx.beginPath(); ctx.arc(i * 0.11 * p, -0.47 * p - Math.abs(i % 2) * 0.04 * p, 0.07 * p, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = '#e3514a'; ctx.beginPath(); ctx.moveTo(-0.5 * p, -0.42 * p); ctx.lineTo(0.5 * p, -0.42 * p); ctx.lineTo(0.35 * p, 0); ctx.lineTo(-0.35 * p, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = `900 ${Math.max(8, 0.2 * p)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('滿', 0, -0.13 * p); break;
+    case 'box':
+      if (drawArt('box', p)) break;
+      ctx.fillStyle = '#c89356'; ctx.fillRect(-0.55 * p, -0.85 * p, 1.1 * p, 0.85 * p); ctx.strokeRect(-0.55 * p, -0.85 * p, 1.1 * p, 0.85 * p);
+      ctx.fillStyle = '#b07c43'; ctx.beginPath(); ctx.moveTo(-0.55 * p, -0.85 * p); ctx.lineTo(-0.85 * p, -1.1 * p); ctx.lineTo(-0.35 * p, -1.1 * p); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0.55 * p, -0.85 * p); ctx.lineTo(0.85 * p, -1.1 * p); ctx.lineTo(0.35 * p, -1.1 * p); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(59,36,20,.55)'; ctx.font = `900 ${Math.max(8, 0.2 * p)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('空箱', 0, -0.35 * p); break;
+    case 'bed':
+      if (drawArt('bed', p)) { emoji('💤', 0.7 * p, -0.75 * p, 0.45 * p); break; }
+      ctx.fillStyle = '#f7a8c4'; ctx.beginPath(); ctx.ellipse(0, -0.2 * p, 0.8 * p, 0.22 * p, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffd6e5'; ctx.beginPath(); ctx.ellipse(0, -0.26 * p, 0.55 * p, 0.1 * p, 0, 0, Math.PI * 2); ctx.fill();
+      emoji('💤', 0.6 * p, -0.65 * p, 0.45 * p); break;
+  }
+  ctx.restore();
+}
+function drawRobot(X, Y, p) {
+  if (IIMG.robot) {   // 綠燈在去綠幕時一起被去掉了，這裡補畫（會閃）
+    ctx.save(); ctx.translate(X, Y); drawArt('robot', p); ctx.restore();
+    const on = (S.t * 4 | 0) % 2, lx = X + 0.16 * p, ly = Y - 0.7 * p;
+    if (on) { ctx.fillStyle = 'rgba(93,240,138,.45)'; ctx.beginPath(); ctx.arc(lx, ly, 0.1 * p, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = on ? '#5df08a' : '#2fae5a'; ctx.beginPath(); ctx.ellipse(lx, ly, 0.05 * p, 0.03 * p, 0, 0, Math.PI * 2); ctx.fill();
+    return;
+  }
+  ctx.fillStyle = '#3a3d44'; ctx.strokeStyle = '#1b1b1b'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(X, Y - 0.15 * p, 0.55 * p, 0.17 * p, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#6b707a'; ctx.beginPath(); ctx.ellipse(X, Y - 0.24 * p, 0.35 * p, 0.08 * p, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = (S.t * 4 | 0) % 2 ? '#5df08a' : '#2fae5a'; ctx.beginPath(); ctx.arc(X + 0.3 * p, Y - 0.2 * p, 0.05 * p, 0, Math.PI * 2); ctx.fill();
+}
+
+/* ---------- 一整格畫面 ---------- */
+function draw() {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const shake = !reduced && cam.shake > 0 ? cam.shake * 18 : 0;
+  if (shake) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+  // 天空（里程碑切換時淡入）
+  const zA = ZONES[S.zonePrev || 0], zB = ZONES[S.zone || 0], f = S.zoneFade == null ? 1 : S.zoneFade;
+  const sk = ctx.createLinearGradient(0, 0, 0, sy(0));
+  sk.addColorStop(0, lerpCol(zA.sky[0], zB.sky[0], f)); sk.addColorStop(1, lerpCol(zA.sky[1], zB.sky[1], f));
+  ctx.fillStyle = sk; ctx.fillRect(-20, -20, W + 40, H + 40);
+  if ((S.zone || 0) > 0) {   // 雲
+    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    const off = cam.x * cam.ppw * 0.05;
+    for (let i = -1; i < 4; i++) { const cx = ((i * 330 - off) % (W + 400) + W + 400) % (W + 400) - 200, cy = 40 + (i * 53 % 90) + 30; ctx.beginPath(); ctx.ellipse(cx, cy, 60, 18, 0, 0, Math.PI * 2); ctx.ellipse(cx + 35, cy - 10, 36, 16, 0, 0, Math.PI * 2); ctx.fill(); }
+  }
+  for (const layer of [0, 1]) {
+    if (f < 1) drawLayer(S.zonePrev || 0, layer, 1 - f);
+    drawLayer(S.zone || 0, layer, f);
+  }
+  drawGround();
+  drawRamp();
+  if (S.items) for (const it of S.items) if (it.type === 'updraft' || it.type === 'tile') drawItem(it);
+  if (S.items) for (const it of S.items) if (it.type !== 'updraft' && it.type !== 'tile') drawItem(it);
+  // 粒子
+  for (const p of particles) {
+    const X = sx(p.x), Y = sy(p.y), a = p.life / p.max, r = (p.r || 0.2) * cam.ppw;
+    ctx.globalAlpha = Math.max(0, a);
+    if (p.kind === 'fire') { ctx.fillStyle = a > 0.5 ? '#ffd23f' : '#ff6a2c'; ctx.beginPath(); ctx.arc(X, Y, r * (0.6 + a), 0, Math.PI * 2); ctx.fill(); }
+    else if (p.kind === 'puff') { ctx.fillStyle = '#d9efb0'; ctx.beginPath(); ctx.arc(X, Y, r * (1.6 - a), 0, Math.PI * 2); ctx.fill(); }
+    else if (p.kind === 'dust') { ctx.fillStyle = '#d8c7aa'; ctx.beginPath(); ctx.arc(X, Y, r * (1.5 - a), 0, Math.PI * 2); ctx.fill(); }
+    else if (p.kind === 'drop') { ctx.fillStyle = '#8fd4ff'; ctx.beginPath(); ctx.arc(X, Y, r, 0, Math.PI * 2); ctx.fill(); }
+    else if (p.kind === 'rock') { ctx.fillStyle = '#9a9a94'; ctx.fillRect(X - r, Y - r, r * 2, r * 1.6); }
+    else if (p.kind === 'fcloud') {   // 屁雲：0.06 秒小 → 0.15 秒中 → 大（噴氣尾巴對著屁股），後半段慢慢變大淡掉
+      const age = p.max - p.life, f = age < 0.06 ? 's' : age < 0.15 ? 'm' : 'l', im = CIMG[f];
+      if (im) {
+        ctx.globalAlpha = Math.min(1, a * 1.8);
+        const grow = f === 'l' ? 1 + (age - 0.15) * 0.5 : 1, w = CLOUD[f].w * cam.ppw * grow, h = w * im.height / im.width;
+        ctx.save(); ctx.translate(X, Y); ctx.rotate(-(p.rot || 0));
+        if (f === 'l') ctx.drawImage(im, -w * 0.97, -h * 0.64, w, h);   // 大朵：右邊尾巴尖端在屁股（噴氣尾巴約在圖高 64%）
+        else ctx.drawImage(im, -w * 0.9, -h * 0.55, w, h);
+        ctx.restore();
+      }
+    }
+    else if (p.kind === 'ring') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(X, Y, (1 - a) * 3 * cam.ppw + 5, (1 - a) * 1.6 * cam.ppw + 5, 0, 0, Math.PI * 2); ctx.stroke(); }
+  }
+  ctx.globalAlpha = 1;
+  drawCat();
+  // 速度線（音爆、肉泥）
+  if (S.speedLines > 0) {
+    ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 2.5;
+    for (let i = 0; i < 12; i++) { const y = ((i * 97 + (S.t * 900 | 0) * 7) % H), x = (i * 211 + S.t * 2600) % (W + 300) ; ctx.beginPath(); ctx.moveTo(W - x, y); ctx.lineTo(W - x + 120, y); ctx.stroke(); }
+  }
+}
+function drawCat() {
+  if (!S.cat) return;
+  const c = S.cat, X = sx(c.x), Y = sy(c.y), p = cam.ppw;
+  let pose = 'lie', rot = 0, kick = 0;
+  if (phase === 'title' || phase === 'angle') kick = 0;
+  if (phase === 'power') kick = 0.4 + S.pow;
+  if (phase === 'slide') { pose = S.sp.includes('lazy') ? 'lie' : 'fly'; rot = S.slideT > 0.16 ? S.ang * Math.PI / 180 : 0; }
+  let sq = 0;
+  if (phase === 'fly') { pose = 'fly'; rot = c.ground ? 0 : Math.max(-1.1, Math.min(1.1, Math.atan2(c.vy, Math.max(1, c.vx)))); if (S.cramp && !reduced) rot += Math.sin(S.t * 40) * 0.15;
+    const ft = S.t - (S.fartAt ?? -9);
+    if (ft >= 0 && ft < 0.5) { if (IMG[S.fartPose]) pose = S.fartPose; if (!reduced) { const k = ft / 0.5; sq = Math.sin(k * Math.PI * 2.5) * (1 - k) * 0.3; rot += Math.sin(k * Math.PI) * 0.3; } }   // 放屁：身體一縮一彈、頭往上一抬
+  }
+  if (phase === 'end' || phase === 'result') pose = { bowl: 'eat', box: 'box', bed: 'sleep', lazy: 'sleep', sea: 'float', world: 'sleep' }[S.cause] || 'sit';
+  if (phase === 'fly' && c.pasteT > 0) {   // 肉泥無敵光環
+    ctx.fillStyle = `hsla(${(S.t * 600) % 360},90%,65%,.45)`; ctx.beginPath(); ctx.arc(X, Y - 0.4 * p, 0.95 * p, 0, Math.PI * 2); ctx.fill();
+    if (Math.random() < 0.5) addP({ kind: 'fire', x: c.x - 0.7, y: c.y + 0.35, vx: -6, vy: 0, r: 0.18, max: 0.3 });
+  }
+  if (c.robotT > 0 && phase === 'fly') drawRobot(X, Y + 0.02 * p, p);
+  ctx.save(); ctx.translate(X, Y - (c.robotT > 0 ? 0.28 * p : 0)); ctx.scale(p, p);
+  drawFatMao(ctx, { pose, rot, kick, t: S.t, sq });
+  ctx.restore();
+  if (phase === 'end' && S.cause === 'bowl') {   // 畫飼料碗在前面
+    if (!IMG.eat) { const it = S.items.find(i => i.type === 'bowl' && Math.abs(i.x - c.x - 0.62) < 0.2); if (it) { it.hit = false; drawItem(it); it.hit = true; } }
+  }
+}
+
+/* ---------- 開機 ---------- */
+resetRound(); phase = 'title'; syncHud(true); syncTitle(); loadGlobal();
+/* ---------- 測試用：直接選彩蛋發射（網址加 ?test；?slow 也會出現） ---------- */
+const EGG_TEST = [
+  ['💥 破音速', 42, 0.96], ['💥⚡ 破音速＋抽筋', 42, 1], ['🚀 沖天炮', 72, 0.96], ['⚡ 腳抽筋', 30, 1],
+  ['🔥 火燒屁股', 3, 0.96], ['🪙 客家蹬法', 35, 0.5], ['💤 伸懶腰', 35, 0.05], ['🐱 一般', 35, 0.8],
+];
+if (new URLSearchParams(location.search).has('test') || SLOW < 1) {
+  const box = $('eggTest'); box.hidden = false;
+  box.innerHTML = '<b>🧪 測試：直接發射</b>' + EGG_TEST.map(([n, a, p], i) => `<button data-i="${i}">${n} <small>${a}°／${Math.round(p * 100)}%</small></button>`).join('');
+  box.addEventListener('pointerdown', e => e.stopPropagation());
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const [, a, p] = EGG_TEST[+b.dataset.i];
+    startGame(); phase = 'power'; S.ang = a; S.pow = p; launch(); syncHud(true);
+  });
+}
+if (SLOW < 1) { $('slowTag').hidden = false; $('slowTag').textContent = `🐢 慢動作 ×${SLOW}`; }
+requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
+</script>
+</body>
+</html>
