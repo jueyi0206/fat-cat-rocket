@@ -494,6 +494,7 @@ function resetRound() {
     fireX: -1, cramp: false, rocketDbl: false, speedLines: 0, dive: false, dives: 0, seaT: 0, seaV0: 0, robotSea: false, shield: 0, shieldMax: 0, fartAt: -9,
     items: [], home: null, nextX: 8, robots: 0, partners: 0, helpers: [], smash: 0, skips: 0, maxKmh: 0, kmh: 0,
     zone: 0, zonePrev: 0, zoneFade: 1, cause: '', endT: 0, newAch: [], hitKmh: 0, roundT: 0,
+    worldLm0: Math.floor(Math.random() * 6),   // 破萬那段從第幾個世界地標開始輪（每局不一樣）
   });
   particles.length = 0;
   cam.x = -0.9; cam.y = 0; cam.k = 1;
@@ -1238,7 +1239,7 @@ function layerShapes(zi, layer, tile, TW, hs) {
       case 4: add('hills', 0, 0.3 + r() * 0.15, 1); break;
       case 5: for (let i = 0; i < 3; i++) add('win', i * 0.33 + r() * 0.08, 0.2 + r() * 0.25, 0.13); break;
       case 6: if (r() < 0.6) add('isle', r() * 0.6, 0.05 + r() * 0.05, 0.3); break;
-      case 7: add(['fuji', 'pyramid', 'liberty'][((tile % 3) + 3) % 3], 0.25, 0.6); break;
+      // case 7（環遊世界）：改用 WORLD_LM 貼圖輪播，見 drawLandmarks
     }
   } else {             // 近景
     switch (zi) {
@@ -1265,26 +1266,50 @@ const LANDMARKS = [
   { k: 'turtle', n: '宜蘭龜山島', m: 5400, h: 0.45 }, { k: 'octopus', n: '章魚燈塔', m: 6200, h: 0.8 }, { k: 'whale', n: '鯨魚島', m: 7000, h: 0.65 },          // 出海：龜山島、章魚燈塔、鯨魚島
   { k: 'mermaid', n: '人魚的家', m: 7800, h: 0.7 }, { k: 'dragon', n: '東海龍宮', m: 8600, h: 0.8 }, { k: 'catcan', n: '貓罐頭漂流島', m: 9400, h: 0.65 },          // 人魚的家、東海龍宮、貓罐頭漂流島
 ];
+/* 環遊世界（D 張，2026-12-08）：破萬後胖毛滑回日暖，每局滑多遠不一定，所以不排固定距離，
+   從 10000 m 開始一個接一個無限輪播（起點每局隨機），滑多遠都看得到。 */
+const WORLD_LM = [
+  { k: 'fuji', n: '日本富士山', h: 0.6 }, { k: 'pyramid', n: '埃及金字塔', h: 0.6 }, { k: 'liberty', n: '美國自由女神', h: 0.95 },
+  { k: 'eiffel', n: '巴黎鐵塔', h: 1.0 }, { k: 'bigben', n: '倫敦大笨鐘', h: 0.95 }, { k: 'sydney', n: '雪梨歌劇院', h: 0.5 },
+];
+const WLM_F = 0.7;
 const LM_F = 0.35, LM_ALPHA = 0.9, LM_SIZE = 0.62;   // 用戶嫌太大會疊在一起：縮小、視差加快（彼此拉開）
 const LMIMG = {};
-function loadLandmarks() { for (const l of LANDMARKS) { const im = new Image(); im.decoding = 'async'; im.onload = () => { LMIMG[l.k] = im; }; im.src = `img/lm-${l.k}.webp`; } }
+function loadLandmarks() { for (const l of [...LANDMARKS, ...WORLD_LM]) { const im = new Image(); im.decoding = 'async'; im.onload = () => { LMIMG[l.k] = im; }; im.src = `img/lm-${l.k}.webp`; } }
 setTimeout(loadLandmarks, 1200);   // 開頁先載胖毛和道具，地標晚一點再抓（玩家要飛 300 公尺以上才看得到）
 function drawLandmarks() {
   const hs = Math.min(GY0, Math.max(W, H) * 0.42), base = sy(0) - cam.y * cam.ppw * 0.55;
-  const camP = cam.x * cam.ppw * LM_F;
+  const camP = cam.x * cam.ppw * LM_F, fs = Math.max(11, Math.min(16, hs * 0.05));
   ctx.save(); ctx.globalAlpha = LM_ALPHA;
-  for (const l of LANDMARKS) {
-    const im = LMIMG[l.k]; if (!im) continue;
-    const hh = hs * l.h * LM_SIZE, ww = hh * im.width / im.height;
-    const x = xAtM(l.m) * cam.ppw * LM_F - camP + W * 0.75;   // 胖毛飛到 m 附近時，地標在畫面右邊出現、慢慢往左捲
-    if (x + ww < -20 || x - ww > W + 20) continue;
+  ctx.font = `900 ${fs}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const one = (im, x, hh, name) => {
+    const ww = hh * im.width / im.height;
+    if (x + ww < -20 || x - ww > W + 20) return;
     ctx.drawImage(im, x - ww / 2, base - hh, ww, hh);
     // 名稱牌：深咖啡底白字，放在貼圖上方
-    const fs = Math.max(11, Math.min(16, hs * 0.05));
-    ctx.font = `900 ${fs}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const tw = ctx.measureText(l.n).width + fs * 1.1, th = fs * 1.6, ty = base - hh - th * 0.75;
+    const tw = ctx.measureText(name).width + fs * 1.1, th = fs * 1.6, ty = base - hh - th * 0.75;
     ctx.fillStyle = 'rgba(59,36,20,.85)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - tw / 2, ty - th / 2, tw, th, th / 2) : ctx.rect(x - tw / 2, ty - th / 2, tw, th); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.fillText(l.n, x, ty + 1);
+    ctx.fillStyle = '#fff'; ctx.fillText(name, x, ty + 1);
+  };
+  for (const l of LANDMARKS) {
+    const im = LMIMG[l.k]; if (!im) continue;
+    // 胖毛飛到 m 附近時，地標在畫面右邊出現、慢慢往左捲
+    one(im, xAtM(l.m) * cam.ppw * LM_F - camP + W * 0.75, hs * l.h * LM_SIZE, l.n);
+  }
+  // 環遊世界：從 10000 m 起一個接一個排下去，間隔＝兩邊貼圖各半寬＋空隙
+  if (WORLD_LM.every(l => LMIMG[l.k])) {
+    const sz = WORLD_LM.map(l => { const im = LMIMG[l.k], hh = hs * l.h * LM_SIZE; return { im, hh, ww: hh * im.width / im.height, n: l.n }; });
+    const gap = Math.max(40, W * 0.12);
+    const start = (xAtM(ZONES[7].m) - cam.x) * cam.ppw * WLM_F + W * 0.6;   // 視差比台灣段快，破萬後滑一小段也能看到好幾個
+    let cycle = 0; for (const z of sz) cycle += z.ww + gap;
+    let x = start, k = 0;
+    if (x < -cycle) { const c = Math.floor(-x / cycle) - 1; x += c * cycle; }   // 滑很遠時直接跳到畫面附近那一輪
+    for (let guard = 0; guard < 40 && x - 400 < W + 20; guard++, k++) {
+      const z = sz[(S.worldLm0 + k) % sz.length];
+      if (k > 0) x += z.ww / 2;
+      one(z.im, x, z.hh, z.n);
+      x += z.ww / 2 + gap;
+    }
   }
   ctx.restore();
 }
