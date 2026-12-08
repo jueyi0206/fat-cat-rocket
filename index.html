@@ -567,6 +567,7 @@ function takeOff() {
     S.rocketDbl = true; SFX.boom(); cam.shake = 0.4;
     for (let i = 0; i < 10; i++) addP({ kind: 'rock', x: c.x - 1 + Math.random() * 3, y: 7 + Math.random() * 3, vx: (Math.random() - 0.5) * 3, vy: -2 - Math.random() * 4, r: 0.12 + Math.random() * 0.15, max: 2.2 });
   }
+  S.takeoffAt = S.t;
   phase = 'fly';
 }
 function fart() {
@@ -1002,10 +1003,13 @@ const SPR = {
   sleep: { w: 1.5 },
   box:   { w: 1.35 },            // 圖裡自帶紙箱
   float: { w: 1.5 },
-  fartShy: { w: 1.75 }, fartSmug: { w: 1.75 }, fartTail: { w: 1.75 },   // 放屁 3 姿勢：尷尬、得意、尾巴翹起來（飛行朝右）
+  fartShy: { w: 1.75 }, fartSmug: { w: 1.75 }, fartTail: { w: 1.75 },
+  kickBend: { w: 1.6, ax: 0.52 },   // 蹬牆 3 姿勢（第四輪）：蓄力時腳彎起來（躺地上，腳朝左邊的牆）
+  kickPush: { w: 1.75 }, kickTurn: { w: 1.6 },   // 按下起飛：雙腳踢直 → 半空中翻身，之後才換飛行圖   // 放屁 3 姿勢：尷尬、得意、尾巴翹起來（飛行朝右）
 };
 const FART_ART = true;    // 放屁那 0.5 秒從 3 張隨機換一張（img/fatmao-fart*.webp）；false＝維持飛行圖
 const FART_POSES = ['fartShy', 'fartSmug', 'fartTail'];
+const AIR_POSES = ['fly', ...FART_POSES, 'kickPush', 'kickTurn'];   // 飛在空中的圖：以身體中心旋轉
 const IMG = {};
 // 胖毛圖：開頁就全部先載（每張約 25 KB）。載完的才放進 IMG；結算卡正好在等這張就補畫
 // 手機網路不穩時偶爾會載失敗：失敗就隔一下重抓，最多 4 次
@@ -1050,12 +1054,12 @@ function pickPartner() {
 function drawFatMao(g, st) {
   const t = st.t || 0;
   // 這個姿勢的圖還沒到：先借一張已經載好的貼圖（飛行類借 fly、其他借 sit），都還沒有才用程式畫的
-  if (!IMG[st.pose]) { const alt = (st.pose === 'fly' || FART_POSES.includes(st.pose)) ? 'fly' : 'sit'; if (IMG[alt]) st = { ...st, pose: alt }; }
+  if (!IMG[st.pose]) { const alt = AIR_POSES.includes(st.pose) ? 'fly' : st.pose === 'kickBend' ? 'lie' : 'sit'; if (IMG[alt] || alt === 'lie') st = { ...st, pose: alt }; }
   const im = IMG[st.pose];
   if (im) {
     const sp = SPR[st.pose], w = sp.w, h = w * im.height / im.width;
     g.save();
-    if (st.pose === 'fly' || FART_POSES.includes(st.pose)) { g.translate(0, -h / 2); g.rotate(-(st.rot || 0)); if (st.sq) g.scale(1 - st.sq * 0.6, 1 + st.sq); g.drawImage(im, -w / 2, -h / 2, w, h); }
+    if (AIR_POSES.includes(st.pose)) { g.translate(0, -h / 2); g.rotate(-(st.rot || 0)); if (st.sq) g.scale(1 - st.sq * 0.6, 1 + st.sq); g.drawImage(im, -w / 2, -h / 2, w, h); }
     else {
       const j = st.kick ? Math.sin(t * 55) * 0.03 * st.kick : 0;   // 蓄力時雙腳抖（整張微抖）
       const bob = st.pose === 'float' ? Math.sin(t * 3) * 0.04 : 0;  // 游泳圈上下漂
@@ -1480,13 +1484,17 @@ function drawCat() {
   const c = S.cat, X = sx(c.x), Y = sy(c.y), p = cam.ppw;
   let pose = 'lie', rot = 0, kick = 0;
   if (phase === 'title' || phase === 'angle') kick = 0;
-  if (phase === 'power') kick = 0.4 + S.pow;
-  if (phase === 'slide') { pose = S.sp.includes('lazy') ? 'lie' : 'fly'; rot = S.slideT > 0.16 ? S.ang * Math.PI / 180 : 0; }
+  if (phase === 'power') { kick = 0.4 + S.pow; if (IMG.kickBend) pose = 'kickBend'; }   // 蓄力：腳彎起來
+  if (phase === 'slide') {
+    if (S.sp.includes('lazy')) pose = 'lie';
+    else { pose = S.slideT < 0.1 ? 'kickPush' : 'kickTurn'; rot = S.slideT < 0.1 ? 0 : S.ang * Math.PI / 180 * Math.min(1, (S.slideT - 0.1) / 0.1); }   // 起飛：先踢直，再翻身轉向發射角度
+  }
   let sq = 0;
-  if (phase === 'fly') { pose = 'fly'; rot = c.ground ? 0 : Math.max(-1.1, Math.min(1.1, Math.atan2(c.vy, Math.max(1, c.vx)))); if (S.cramp && !reduced) rot += Math.sin(S.t * 40) * 0.15;
+  if (phase === 'fly') { pose = (S.t - (S.takeoffAt ?? -9) < 0.12 && IMG.kickTurn && !S.sp.includes('fire')) ? 'kickTurn' : 'fly'; rot = c.ground ? 0 : Math.max(-1.1, Math.min(1.1, Math.atan2(c.vy, Math.max(1, c.vx)))); if (S.cramp && !reduced) rot += Math.sin(S.t * 40) * 0.15;
     const ft = S.t - (S.fartAt ?? -9);
     if (ft >= 0 && ft < 0.5) { if (IMG[S.fartPose]) pose = S.fartPose; if (!reduced) { const k = ft / 0.5; sq = Math.sin(k * Math.PI * 2.5) * (1 - k) * 0.3; rot += Math.sin(k * Math.PI) * 0.3; } }   // 放屁：身體一縮一彈、頭往上一抬
   }
+  if (pose === 'kickTurn') rot *= 0.5;   // 翻身圖本身就斜斜往上，只轉一半才不會整隻立起來
   if (phase === 'end' || phase === 'result') pose = { bowl: 'eat', box: 'box', bed: 'sleep', lazy: 'sleep', sea: 'float', world: 'sleep' }[S.cause] || 'sit';
   if (phase === 'fly' && c.pasteT > 0) {   // 肉泥無敵光環
     ctx.fillStyle = `hsla(${(S.t * 600) % 360},90%,65%,.45)`; ctx.beginPath(); ctx.arc(X, Y - 0.4 * p, 0.95 * p, 0, Math.PI * 2); ctx.fill();
