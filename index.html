@@ -387,6 +387,37 @@ function ensureAudio() {
     if (AC.state === 'suspended') AC.resume();
   } catch {}
 }
+/* ---------- 背景音樂：Flow Music 生的 8-bit 曲，tools/做配樂循環.py 切成無縫循環（audio/bgm.mp3＋bgm.json） ----------
+   按「開始蹬牆」才開始下載（不拖慢開頁），下載完就一直循環，重開一局不會從頭。
+   mp3 前後各多放 1 秒，用 loopStart／loopEnd 精準循環，所以接點聽不出來。靜音鍵一起管。 */
+const BGM_VOL = 0.28;        // 背景音樂音量（音效總音量是 0.45），壓在音效下面
+const BGM_V = '20261208';    // 換曲子就改這個號碼，手機才不會用快取的舊檔
+const BGM = { gain: null, src: null, buf: null, meta: null, loading: false };
+function bgmStart() {
+  if (!AC || muted || BGM.src) return;
+  if (!BGM.buf) { bgmLoad(); return; }
+  if (!BGM.gain) { BGM.gain = AC.createGain(); BGM.gain.connect(AC.destination); }
+  BGM.gain.gain.cancelScheduledValues(AC.currentTime);
+  BGM.gain.gain.setValueAtTime(0, AC.currentTime); BGM.gain.gain.linearRampToValueAtTime(BGM_VOL, AC.currentTime + 0.4);
+  const src = AC.createBufferSource(); src.buffer = BGM.buf; src.loop = true;
+  src.loopStart = BGM.meta.loopStart; src.loopEnd = BGM.meta.loopStart + BGM.meta.loopLen;
+  src.connect(BGM.gain); src.start(0, BGM.meta.loopStart); BGM.src = src;
+}
+function bgmStop() { if (BGM.src) { try { BGM.src.stop(); } catch {} BGM.src = null; } }
+async function bgmLoad() {
+  if (BGM.loading || !AC) return; BGM.loading = true;
+  try {
+    const [meta, ab] = await Promise.all([
+      fetch(`audio/bgm.json?v=${BGM_V}`).then(r => r.json()),
+      fetch(`audio/bgm.mp3?v=${BGM_V}`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }),
+    ]);
+    BGM.buf = await new Promise((ok, ng) => { const p = AC.decodeAudioData(ab, ok, ng); if (p && p.catch) p.catch(ng); });   // 舊 Safari 只吃 callback
+    BGM.meta = meta; bgmStart();
+  } catch { BGM.loading = false; }    // 載不到就算了，下次按開始再試
+}
+// 切到別的 App／分頁就整個暫停（音樂、音效都停），回來再繼續
+document.addEventListener('visibilitychange', () => { if (!AC) return; if (document.hidden) AC.suspend(); else if (!muted) AC.resume(); });
+
 function tone(f, d, type = 'square', v = 0.2, f2 = 0, delay = 0) {
   if (muted || !AC) return;
   const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
@@ -930,7 +961,7 @@ function syncHud(force) {
 }
 function drawMute() { for (const id of ['muteBtn', 'muteBtn0']) { $(id).textContent = muted ? '🔇' : '🔊'; $(id).setAttribute('aria-label', muted ? '開啟聲音' : '靜音'); } }
 for (const id of ['muteBtn', 'muteBtn0']) $(id).addEventListener('pointerdown', e => { e.stopPropagation(); });
-for (const id of ['muteBtn', 'muteBtn0']) $(id).onclick = () => { muted = !muted; store.set('muted', muted); if (muted) chargeStop(); else { ensureAudio(); if (phase === 'power') chargeStart(); } drawMute(); };
+for (const id of ['muteBtn', 'muteBtn0']) $(id).onclick = () => { muted = !muted; store.set('muted', muted); if (muted) { chargeStop(); bgmStop(); } else { ensureAudio(); bgmStart(); if (phase === 'power') chargeStart(); } drawMute(); };
 drawMute();
 
 /* ---------- 成就牆 ---------- */
@@ -949,7 +980,7 @@ $('wallClose').onclick = () => { $('wallModal').hidden = true; };
 $('wallModal').onclick = e => { if (e.target === $('wallModal')) $('wallModal').hidden = true; };
 
 /* ---------- 開始、再蹬一次 ---------- */
-function startGame() { ensureAudio(); $('titleScr').hidden = true; $('resultScr').hidden = true; resetRound(); }
+function startGame() { ensureAudio(); bgmStart(); $('titleScr').hidden = true; $('resultScr').hidden = true; resetRound(); }
 $('startBtn').onclick = startGame;
 $('againBtn').onclick = startGame;   // 零延遲重開
 function syncTitle() { const b = num('best'); $('best0').textContent = b > 0 ? `🏅 最佳紀錄 ${fmtM(b)} m・已發射 ${num('played')} 次` : ''; syncWallN(); }
