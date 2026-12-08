@@ -754,7 +754,7 @@ function homeSlide(h) {
   const want = Math.max(c.x + c.vx * c.vx / (2 * CFG.SLIDE_FRIC), c.x + viewW * 0.8);
   if (!S.home || S.home.x < c.x - 0.5 || sx(S.home.x) > W + 3 * cam.ppw) S.home = { x: want, smell: S.home ? S.home.smell : false };
   const d = S.home.x - c.x;
-  if (d <= 0.05) { c.x = S.home.x; c.vx = 0; endRound('world'); return; }
+  if (d <= 0.05) { c.x = S.home.x; c.vx = 0; S.home.arrived = true; endRound('world'); return; }
   const lo = Math.sqrt(2 * 1.5 * d), hi = Math.sqrt(2 * 30 * d);    // 最少用 1.5、最多用 30 的減速度剛好停在軟墊
   const v = c.vx - CFG.SLIDE_FRIC * h;
   if (v < lo && !S.home.smell) { S.home.smell = true; mini('👃 聞到日暖的味道…', true); }
@@ -1303,7 +1303,7 @@ function drawGround() {
     ctx.fillStyle = '#cfc6b6'; ctx.fillRect(sx(-30), sy(0.25), sx(0) - sx(-30), sy(0) - sy(0.25));
   }
   drawDoor(ZX[1]);                                   // 貓窩大門（5 公尺處）
-  if (S.home) { drawDoor(S.home.x - 1.1); drawItem({ type: 'bed', x: S.home.x, y: 0, hit: false }); }   // 繞回日暖：終點的大門和軟墊
+  if (S.home) { drawDoor(S.home.x - 1.1); drawItem({ type: 'bed', x: S.home.x, y: 0, hit: false, home: true }); }   // 繞回日暖：終點的大門和軟墊
 }
 function drawDoor(dx) {
   if (sx(dx) > -200 && sx(dx) < W + 200) {
@@ -1403,10 +1403,11 @@ function drawItem(it) {
       ctx.beginPath(); ctx.moveTo(0.55 * p, -0.85 * p); ctx.lineTo(0.85 * p, -1.1 * p); ctx.lineTo(0.35 * p, -1.1 * p); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = 'rgba(59,36,20,.55)'; ctx.font = `900 ${Math.max(8, 0.2 * p)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('空箱', 0, -0.35 * p); break;
     case 'bed':
-      if (drawArt('bed', p)) { emoji('💤', 0.7 * p, -0.75 * p, 0.45 * p); break; }
+      { const zz = !it.home || S.home.arrived;   // 破萬終點的軟墊：胖毛躺上去才冒 💤
+        if (drawArt('bed', p)) { if (zz) emoji('💤', 0.7 * p, -0.75 * p, 0.45 * p); break; }
       ctx.fillStyle = '#f7a8c4'; ctx.beginPath(); ctx.ellipse(0, -0.2 * p, 0.8 * p, 0.22 * p, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#ffd6e5'; ctx.beginPath(); ctx.ellipse(0, -0.26 * p, 0.55 * p, 0.1 * p, 0, 0, Math.PI * 2); ctx.fill();
-      emoji('💤', 0.6 * p, -0.65 * p, 0.45 * p); break;
+      if (zz) emoji('💤', 0.6 * p, -0.65 * p, 0.45 * p); break; }
   }
   ctx.restore();
 }
