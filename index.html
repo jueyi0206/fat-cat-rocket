@@ -1234,9 +1234,9 @@ function layerShapes(zi, layer, tile, TW, hs) {
       case 0: add('window', 0.25 + r() * 0.3, 0.3); break;
       case 1: add('hills', 0, 0.25 + r() * 0.15, 1); break;
       case 2: for (let i = 0; i < 4; i++) add('win', i * 0.25 + r() * 0.05, 0.25 + r() * 0.3, 0.16); break;
-      case 3: if (tile % 3 === 0) add('t85', 0.3, 0.85); for (let i = 0; i < 3; i++) add('win', i * 0.33 + r() * 0.1, 0.2 + r() * 0.2, 0.14); break;
+      case 3: for (let i = 0; i < 3; i++) add('win', i * 0.33 + r() * 0.1, 0.2 + r() * 0.2, 0.14); break;
       case 4: add('hills', 0, 0.3 + r() * 0.15, 1); break;
-      case 5: if (tile % 3 === 1) add('t101', 0.4, 0.95); for (let i = 0; i < 3; i++) add('win', i * 0.33 + r() * 0.08, 0.2 + r() * 0.25, 0.13); break;
+      case 5: for (let i = 0; i < 3; i++) add('win', i * 0.33 + r() * 0.08, 0.2 + r() * 0.25, 0.13); break;
       case 6: if (r() < 0.6) add('isle', r() * 0.6, 0.05 + r() * 0.05, 0.3); break;
       case 7: add(['fuji', 'pyramid', 'liberty'][((tile % 3) + 3) % 3], 0.25, 0.6); break;
     }
@@ -1246,13 +1246,41 @@ function layerShapes(zi, layer, tile, TW, hs) {
       case 1: add('tree', 0.2 + r() * 0.2, 0.3); add('tree', 0.65 + r() * 0.2, 0.22); break;
       case 2: add('arcade', 0.05, 0.38 + r() * 0.1, 0.42); add('arcade', 0.52, 0.3 + r() * 0.15, 0.42); add('sign', 0.48, 0.3); break;
       case 3: add('crane', 0.15 + r() * 0.2, 0.55); add('boxes', 0.6, 0.35, 0.3); break;
-      case 4: add('field', 0, 0, 1); if (r() < 0.5) add('turkey', 0.3 + r() * 0.4, 0.22); else add('tree', 0.5, 0.25); if (tile % 2 === 0) add('hsr', 0, 0.28, 1); break;
+      case 4: add('field', 0, 0, 1); add('tree', 0.3 + r() * 0.4, 0.25); if (tile % 2 === 0) add('hsr', 0, 0.28, 1); break;
       case 5: add('viaduct', 0, 0.2, 1); add('win', 0.1 + r() * 0.3, 0.35 + r() * 0.2, 0.2); break;
       case 6: if (r() < 0.35) add('light', 0.5, 0.4); add('gull', r(), 0.5 + r() * 0.3); add('gull', r(), 0.6 + r() * 0.2); break;
       case 7: add('palm', 0.2 + r() * 0.5, 0.4); break;
     }
   }
   return out;
+}
+/* ---------- 沿路地標（美術第五輪，tools/切地標.py → img/lm-*.webp）----------
+   用戶 2026-12-08：背景換成台灣地標，從高雄一路往北到台北，出海後是奇幻地點。每個在固定距離出現一次，
+   畫在遠景和近景中間（視差 LM_F），半透明一點才不會跟道具搶。m＝出現的距離（公尺），h＝高度（相對剪影大小）。 */
+const LANDMARKS = [
+  { k: 't85', m: 380, h: 1.0 },  { k: 'lotus', m: 620, h: 0.8 },  { k: 'harborbridge', m: 860, h: 0.75 },        // 高雄：85 大樓、龍虎塔、大港橋
+  { k: 'chihkan', m: 1250, h: 0.75 }, { k: 'alishan', m: 1700, h: 0.75 }, { k: 'opera', m: 2200, h: 0.6 },        // 台南赤崁樓、阿里山小火車、台中歌劇院
+  { k: 't101', m: 2700, h: 1.05 }, { k: 'grandhotel', m: 3100, h: 0.75 }, { k: 'lovers', m: 3500, h: 0.7 },        // 台北 101、圓山大飯店、淡水情人橋
+  { k: 'queen', m: 3900, h: 0.7 }, { k: 'jiufen', m: 4300, h: 0.75 }, { k: 'lantern', m: 4700, h: 0.75 },          // 野柳女王頭、九份、平溪天燈
+  { k: 'turtle', m: 5400, h: 0.45 }, { k: 'octopus', m: 6200, h: 0.8 }, { k: 'whale', m: 7000, h: 0.65 },          // 出海：龜山島、章魚燈塔、鯨魚島
+  { k: 'mermaid', m: 7800, h: 0.7 }, { k: 'dragon', m: 8600, h: 0.8 }, { k: 'catcan', m: 9400, h: 0.65 },          // 人魚的家、東海龍宮、貓罐頭漂流島
+];
+const LM_F = 0.25, LM_ALPHA = 0.9;
+const LMIMG = {};
+function loadLandmarks() { for (const l of LANDMARKS) { const im = new Image(); im.decoding = 'async'; im.onload = () => { LMIMG[l.k] = im; }; im.src = `img/lm-${l.k}.webp`; } }
+setTimeout(loadLandmarks, 1200);   // 開頁先載胖毛和道具，地標晚一點再抓（玩家要飛 300 公尺以上才看得到）
+function drawLandmarks() {
+  const hs = Math.min(GY0, Math.max(W, H) * 0.42), base = sy(0) - cam.y * cam.ppw * 0.55;
+  const camP = cam.x * cam.ppw * LM_F;
+  ctx.save(); ctx.globalAlpha = LM_ALPHA;
+  for (const l of LANDMARKS) {
+    const im = LMIMG[l.k]; if (!im) continue;
+    const hh = hs * l.h, ww = hh * im.width / im.height;
+    const x = xAtM(l.m) * cam.ppw * LM_F - camP + W * 0.75;   // 胖毛飛到 m 附近時，地標在畫面右邊出現、慢慢往左捲
+    if (x + ww < -20 || x - ww > W + 20) continue;
+    ctx.drawImage(im, x - ww / 2, base - hh, ww, hh);
+  }
+  ctx.restore();
 }
 function drawLayer(zi, layer, alpha) {
   const f = layer === 0 ? 0.12 : 0.35;               // 視差速度
@@ -1458,6 +1486,7 @@ function draw() {
   for (const layer of [0, 1]) {
     if (f < 1) drawLayer(S.zonePrev || 0, layer, 1 - f);
     drawLayer(S.zone || 0, layer, f);
+    if (layer === 0) drawLandmarks();
   }
   drawGround();
   drawRamp();
