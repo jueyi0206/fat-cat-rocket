@@ -668,7 +668,7 @@ function contacts() {
       case 'bed':
         if (dx < 0.8 && c.y < 0.4) {
           it.hit = true; c.vx *= 0.3;
-          if (c.vx < 7) { c.x = it.x; endRound('bed'); return; }
+          if (c.vx < 7) { c.x = it.x; it.slept = true; endRound('bed'); return; }
           mini('🛏️ 軟綿綿…差點睡著');
         } break;
     }
@@ -1403,7 +1403,7 @@ function drawItem(it) {
       ctx.beginPath(); ctx.moveTo(0.55 * p, -0.85 * p); ctx.lineTo(0.85 * p, -1.1 * p); ctx.lineTo(0.35 * p, -1.1 * p); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = 'rgba(59,36,20,.55)'; ctx.font = `900 ${Math.max(8, 0.2 * p)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('空箱', 0, -0.35 * p); break;
     case 'bed':
-      { const zz = !it.home || S.home.arrived;   // 破萬終點的軟墊：胖毛躺上去才冒 💤
+      { const zz = it.home ? S.home.arrived : it.slept;   // 軟墊都是胖毛躺上去睡著才冒 💤（擦過去的不算）
         if (drawArt('bed', p)) { if (zz) emoji('💤', 0.7 * p, -0.75 * p, 0.45 * p); break; }
       ctx.fillStyle = '#f7a8c4'; ctx.beginPath(); ctx.ellipse(0, -0.2 * p, 0.8 * p, 0.22 * p, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#ffd6e5'; ctx.beginPath(); ctx.ellipse(0, -0.26 * p, 0.55 * p, 0.1 * p, 0, 0, Math.PI * 2); ctx.fill();
