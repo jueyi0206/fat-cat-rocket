@@ -252,6 +252,7 @@ const CFG = {
   PASTE_T: 2.5, PASTE_V: 46,   // 肉泥無敵噴射：秒數、速度
   ROBOT_T: 2, ROBOT_V: 34,     // 掃地機器人：載多久、多快
   ZOOM_LAND: 1, ZOOM_PORT: 0.65, ZOOM_MIN_K: 0.45,
+  CAM_X_LAND: 0.27, CAM_X_PORT: 0.14,   // 飛行時胖毛固定在畫面寬度的幾成（直式畫面窄，放更左邊，前方看得多）
   MAX_PARTICLES: 50,
   MINE_W: 0.4,        // 地雷（飼料碗、紙箱）出現權重：越大越容易提早結束
   PARTNER_VX: 22,     // 神隊友貓拳給的水平速度
@@ -855,7 +856,8 @@ function updateCam(dt) {
   cam.k += (k - cam.k) * Math.min(1, dt * 2.5);
   cam.ppw = REF * Math.max(ZB * cam.k, portrait ? 0.4 : 0);   // 直式拉遠時不要讓胖毛小到看不清
   const viewW = W / cam.ppw;
-  const tx = follow ? c.x - viewW * 0.27 : -0.9;
+  const tx = follow ? c.x - viewW * (portrait ? CFG.CAM_X_PORT : CFG.CAM_X_LAND) : -0.9;
+  if (phase === 'fly') cam.x += c.vx * dt;   // 鏡頭先跟著胖毛一起移動，再補差距：飛再快也不會慢慢落後、跑到畫面中間
   cam.x += (Math.max(-0.9, tx) - cam.x) * Math.min(1, dt * 9);
   const above = GY0 / cam.ppw;          // 地面以上看得到幾單位
   const ty = Math.max(0, c.y - above * 0.82);   // 盡量讓地面留在畫面裡
