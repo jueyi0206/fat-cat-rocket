@@ -97,4 +97,4 @@
 
 - 2026-12-08：拿掉開始畫面的「📱 橫放手機視野更爽」。用戶在手機（App 內建瀏覽器）橫放沒反應，決定**主打直式、不做橫放**；程式裡橫式的鏡頭設定還留著，電腦寬螢幕會用到。
 
-- 2026-12-08 美術第四輪：蹬牆 3 姿勢（`art/胖毛蹬牆3姿勢_原圖.jpg`，`python tools/切胖毛.py art/胖毛蹬牆3姿勢_原圖.jpg kickBend,kickPush,kickTurn`）。蓄力時換 `kickBend`（腳彎起來），按下起飛先 `kickPush`（踢直，0.1 秒）再 `kickTurn`（翻身，到起飛後 0.12 秒），之後才換 `fly`。翻身圖本身斜斜往上，旋轉只轉一半。
+- 2026-12-08 美術第四輪：蹬牆 3 姿勢（`art/胖毛蹬牆3姿勢_原圖.jpg`，`python tools/切胖毛.py art/胖毛蹬牆3姿勢_原圖.jpg kickBend,kickPush,kickTurn`）。蓄力時換 `kickBend`（腳彎起來），按下起飛先 `kickPush`（踢直，0.1 秒）再 `kickTurn`（翻身，到起飛後 0.12 秒），之後才換 `fly`。第 2 版（側面水平）取代第 1 版；起飛時加「喵～」（SFX.meow，Web Audio 合成，伸懶腰是想睡的短短一聲）。
