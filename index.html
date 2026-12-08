@@ -251,6 +251,7 @@ const CFG = {
   KMH_K: 1.2,         // 體感時速的浮誇倍率
   PASTE_T: 2.5, PASTE_V: 46,   // 肉泥無敵噴射：秒數、速度
   ROBOT_T: 2, ROBOT_V: 34,     // 掃地機器人：載多久、多快
+  SEA_SLIDE_T: 0.4,   // 最後一次落海往前滑幾秒（遊戲時間；×1/SPEED 約 0.57 秒）才浮起游泳圈
   ZOOM_LAND: 1, ZOOM_PORT: 0.65, ZOOM_MIN_K: 0.45,
   CAM_X_LAND: 0.27, CAM_X_PORT: 0.14,   // 飛行時胖毛固定在畫面寬度的幾成（直式畫面窄，放更左邊，前方看得多）
   MAX_PARTICLES: 50,
@@ -438,7 +439,7 @@ function resetRound() {
     t: 0, ang: 0, angPh: 0, pow: 0, powPh: 0, sp: [], slideT: 0,
     cat: { x: X0, y: 0, vx: 0, vy: 0, ground: true, robotT: 0, pasteT: 0, slickX: -1, spin: 0 },
     farts: CFG.FARTS, fartsMax: CFG.FARTS, fartsUsed: 0,
-    fireX: -1, cramp: false, rocketDbl: false, speedLines: 0, dive: false, dives: 0, shield: 0, shieldMax: 0, fartAt: -9,
+    fireX: -1, cramp: false, rocketDbl: false, speedLines: 0, dive: false, dives: 0, seaT: 0, seaV0: 0, robotSea: false, shield: 0, shieldMax: 0, fartAt: -9,
     items: [], home: null, nextX: 8, robots: 0, partners: 0, helpers: [], smash: 0, skips: 0, maxKmh: 0, kmh: 0,
     zone: 0, zonePrev: 0, zoneFade: 1, cause: '', endT: 0, newAch: [], hitKmh: 0, roundT: 0,
   });
@@ -532,7 +533,7 @@ function takeOff() {
 }
 function fart() {
   const c = S.cat;
-  if (S.farts <= 0 || c.robotT > 0) return;
+  if (S.farts <= 0 || c.robotT > 0 || S.seaT > 0) return;
   S.farts--; S.fartsUsed++;
   const k0 = S.kmh;
   c.vx += CFG.FART_VX * Math.max(0, Math.min(1, (c.vx - 2) / 6));   // 快停下來時噴，只會原地往上蹦（「生化武器」靠這個拿）
@@ -634,11 +635,26 @@ function contacts() {
 }
 
 /* ---------- 每一小步的物理 ---------- */
+function startSeaSlide() {
+  const c = S.cat;
+  S.seaT = CFG.SEA_SLIDE_T; S.seaV0 = Math.max(c.vx, 4); c.y = 0; c.vy = 0; c.ground = true; S.dive = false;
+  for (let i = 0; i < 16; i++) addP({ kind: 'drop', x: c.x + (Math.random() - 0.3) * 0.8, y: 0, vx: (Math.random() - 0.2) * 9, vy: 6 + Math.random() * 9, r: 0.08 + Math.random() * 0.1, max: 0.9 });
+  addP({ kind: 'ring', x: c.x, y: 0, max: 0.6 }); SFX.splash(); buzz(30); cam.shake = Math.max(cam.shake, 0.25);
+  mini('🌊 噗通！', true);
+}
 function physics(h) {
   const c = S.cat;
+  if (S.seaT > 0) {                         // 落海滑行：速度慢慢歸零，沿路濺水，停了才算結局
+    S.seaT -= h; c.y = 0; c.vy = 0;
+    c.vx = S.seaV0 * Math.max(0, S.seaT / CFG.SEA_SLIDE_T) ** 1.5; c.x += c.vx * h;
+    if (Math.random() < 0.5) addP({ kind: 'drop', x: c.x - 0.3, y: 0, vx: -2 + Math.random() * 4, vy: 2 + Math.random() * 4 * (S.seaT / CFG.SEA_SLIDE_T), r: 0.08, max: 0.5 });
+    if (S.seaT <= 0) { c.vx = 0; endRound('sea'); }
+    return;
+  }
   if (c.robotT > 0) {                       // 搭掃地機器人
     c.robotT -= h; c.y = 0; c.vy = 0; c.vx = CFG.ROBOT_V;
-    if (Math.random() < 0.3) addP({ kind: 'dust', x: c.x - 0.6, y: 0.05, vx: -4, vy: 1, r: 0.15, max: 0.4 });
+    if (isSea(c.x) && !S.robotSea) { S.robotSea = true; mini('🌊 防水款掃地機器人，照樣狂飆！', true); }   // 海上搭掃地機器人：故意保留的白爛梗
+    if (Math.random() < (isSea(c.x) ? 0.7 : 0.3)) addP(isSea(c.x) ? { kind: 'drop', x: c.x - 0.6, y: 0.05, vx: -5 - Math.random() * 3, vy: 2 + Math.random() * 3, r: 0.09, max: 0.5 } : { kind: 'dust', x: c.x - 0.6, y: 0.05, vx: -4, vy: 1, r: 0.15, max: 0.4 });   // 海上濺水花
     if (c.robotT <= 0) { c.vx = 26; c.vy = 20 * boost(); c.ground = false; c.y = 0.4; mini('🤖 彈射！'); SFX.bounce(); }
   } else if (c.pasteT > 0) {                // 肉泥無敵：無視重力高速平飛
     c.pasteT -= h; c.vx = Math.max(c.vx, CFG.PASTE_V); c.vy = 0;
@@ -671,7 +687,7 @@ function physics(h) {
         if (S.skips >= 3) unlock('skipper');
         for (let i = 0; i < 5; i++) addP({ kind: 'drop', x: c.x, y: 0, vx: (Math.random() - 0.5) * 5, vy: 3 + Math.random() * 4, r: 0.1, max: 0.6 });
         SFX.splash(); if (S.skips >= 2) mini(`🌊 打水漂 ×${S.skips}`);
-      } else { endRound('sea'); return; }
+      } else { startSeaSlide(); return; }   // 最後一次落水：大水花＋往前滑一小段才浮起游泳圈
     } else {
       S.skips = 0;
       if (c.vy < -3.5 && S.fireX < 0) {
@@ -1271,7 +1287,15 @@ function drawItem(it) {
     case 'paste':
       if (it.hit) break;
       ctx.rotate((IIMG.paste ? 0 : -0.35) + Math.sin(S.t * 4) * 0.1);   // 貼圖本身已經是斜的
-      ctx.fillStyle = 'rgba(255,225,80,.35)'; ctx.beginPath(); ctx.arc(0, 0, 0.75 * p, 0, Math.PI * 2); ctx.fill();
+      {   // 金色閃光外框：高速時也一眼看得到（一閃一閃＋四道光芒轉圈）
+        const pu = 0.5 + 0.5 * Math.sin(S.t * 9), R = (0.82 + 0.1 * pu) * p;
+        ctx.fillStyle = `rgba(255,214,50,${0.32 + 0.2 * pu})`; ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffc21a'; ctx.lineWidth = Math.max(3, 0.09 * p); ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = Math.max(2, 0.05 * p); ctx.beginPath(); ctx.arc(0, 0, R * 0.9, 0, Math.PI * 2); ctx.stroke();
+        ctx.save(); ctx.rotate(S.t * 2.5); ctx.fillStyle = 'rgba(255,236,140,.85)';
+        for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(R * 0.95, -0.07 * p); ctx.lineTo(R * 1.45, 0); ctx.lineTo(R * 0.95, 0.07 * p); ctx.closePath(); ctx.fill(); }
+        ctx.restore(); ctx.lineWidth = 2; ctx.strokeStyle = '#3b2414';
+      }
       if (drawArt('paste', p, 0)) break;
       ctx.fillStyle = '#ff8fb1'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-0.5 * p, -0.15 * p, p, 0.3 * p, 0.08 * p) : ctx.rect(-0.5 * p, -0.15 * p, p, 0.3 * p); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#fff'; ctx.font = `900 ${Math.max(8, 0.17 * p)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('肉泥', 0, 0); break;
