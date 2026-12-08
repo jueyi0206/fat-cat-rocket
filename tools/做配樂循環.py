@@ -1,6 +1,7 @@
 # 把 Flow Music 生的整首配樂，切成一段「頭尾接起來聽不出接縫」的循環。
 #
-# 用法（在 fatmao 資料夾裡跑）：python tools/做配樂循環.py audio/src/chubby-cat-launch_a.wav [小節數]
+# 用法（在遊戲資料夾裡跑，例如 fatmao）：python tools/做配樂循環.py audio/src/chubby-cat-launch_a.wav [小節數]
+# 擼貓拆彈也用這支：cd lumao 後 python ../fatmao/tools/做配樂循環.py audio/src/tiptoe-purr.mp3（原檔可以是 wav／mp3）
 # 做法：
 #   1. 從鼓點抓速度（BPM），一小節＝4 拍。
 #   2. 試各種起點，找「起點附近」和「起點＋N 小節附近」聽起來最像的那一組（頻譜＋鼓點都比）。
@@ -22,7 +23,12 @@ SR_OUT = os.environ.get('SR_OUT', '32000')
 XF = 0.06          # 交叉淡化秒數
 PAD = 1.0          # bgm.mp3 前後多放的秒數
 
-sr, x = wavfile.read(SRC)
+if not SRC.lower().endswith('.wav'):          # Flow Music 下載成 mp3／m4a 也行：先轉成暫存 wav
+    tmpwav = 'audio/_src_tmp.wav'
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', SRC, tmpwav], check=True)
+    sr, x = wavfile.read(tmpwav); os.remove(tmpwav)
+else:
+    sr, x = wavfile.read(SRC)
 x = x.astype(np.float32) / (32768.0 if x.dtype == np.int16 else 1.0)
 if x.ndim == 1: x = x[:, None]
 mono = x.mean(1)
