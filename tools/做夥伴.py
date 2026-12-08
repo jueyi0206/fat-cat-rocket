@@ -3,7 +3,7 @@
 # 用法（在 fatmao 資料夾裡跑）：python tools/做夥伴.py
 #
 # 做什麼：
-#   1. 讀官網 data/cats.js，只挑 status 是 wait（等家中）的貓；胖毛自己不算
+#   1. 讀官網 data/cats.js，只挑 status 是 wait（等家中）的貓；胖毛自己不算，EXCLUDE 裡的也不算
 #   2. 照片用擼貓拆彈已經去背好的 lumao/img/cats/sil/<id>.webp（沒有的就跳過）
 #   3. 外面加一圈白色貼紙邊（跟胖毛的貼紙風一致），最長邊縮到 SIZE，存 webp
 #   4. 寫 data/partners.js（id、名字），遊戲開場讀這份
@@ -16,6 +16,11 @@ from PIL import Image
 SITE_CATS = r'E:\日日暖暖官網\data\cats.js'
 SIL = r'E:\日暖宇宙\lumao\img\cats\sil'
 SIZE, BORDER = 220, 7          # 輸出最長邊、白邊粗細（px，以原圖大小算）
+# 官網還沒更新、但其實已經不是送養中的貓：手動排除（官網改好之後可以拿掉）
+EXCLUDE = {
+    'qiufeng': '秋楓 2026-12 去當店貓了（用戶告知，官網還寫等家中）',
+    'qiumei': '秋妹 2026-12 去當店貓了（用戶告知，官網還寫等家中）',
+}
 
 s = open(SITE_CATS, encoding='utf-8').read()
 cats = re.findall(r'"id":\s*"([a-z0-9]+)",\s*"name":\s*"([^"]+)",\s*"status":\s*"([a-z]+)"', s)
@@ -23,6 +28,7 @@ os.makedirs('img/partners', exist_ok=True); os.makedirs('data', exist_ok=True); 
 out, thumbs = [], []
 for cid, name, status in cats:
     if status != 'wait' or cid == 'panmao': continue
+    if cid in EXCLUDE: print(f'排除 {name}：{EXCLUDE[cid]}'); continue
     src = os.path.join(SIL, cid + '.webp')
     if not os.path.exists(src): print(f'跳過 {name}（{cid}）：沒有去背照片'); continue
     im = Image.open(src).convert('RGBA')

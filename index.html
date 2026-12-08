@@ -218,7 +218,7 @@ h1 small{display:block;font-size:19px;color:var(--ink)}
   </div>
 </div>
 
-<script src="data/partners.js"></script>   <!-- 貓窩夥伴：官網等家中的貓（tools/做夥伴.py 產生） -->
+<script src="data/partners.js?v=20261208b"></script>   <!-- 貓窩夥伴：官網等家中的貓（tools/做夥伴.py 產生；重跑之後改一下 v，手機才不會讀到舊名單） -->
 <script>
 'use strict';
 /* =====================================================================
@@ -599,7 +599,7 @@ function contacts() {
       case 'paste':
         if (dx < 0.9 && Math.abs(it.y - (c.y + 0.35)) < 0.9) {
           it.hit = true; c.pasteT = CFG.PASTE_T; c.robotT = 0; c.ground = false; c.y = Math.max(c.y, 0.8);
-          S.speedLines = CFG.PASTE_T; SFX.paste(); buzz(30); comic('🥫 肉泥無敵噴射！', '2.5 秒無視重力、撞飛地雷');
+          S.speedLines = CFG.PASTE_T; SFX.paste(); buzz(30); comic('🥫 肉泥無敵噴射！', '2.5 秒無視重力、撞飛紙箱和飼料碗');
         } break;
       case 'robot':
         if (dx < 0.6 && c.y < 0.6 && c.pasteT <= 0) {
