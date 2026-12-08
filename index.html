@@ -218,7 +218,7 @@ h1 small{display:block;font-size:19px;color:var(--ink)}
   </div>
 </div>
 
-<script src="data/partners.js?v=20261208b"></script>   <!-- 貓窩夥伴：官網等家中的貓（tools/做夥伴.py 產生；重跑之後改一下 v，手機才不會讀到舊名單） -->
+<script src="data/partners.js?v=20261208c"></script>   <!-- 貓窩夥伴：官網等家中的貓（tools/做夥伴.py 產生；重跑之後改一下 v，手機才不會讀到舊名單） -->
 <script>
 'use strict';
 /* =====================================================================
@@ -613,7 +613,7 @@ function contacts() {
           it.hit = true; it.punchT = 0.5;
           c.vx = Math.max(c.vx * 0.9, CFG.PARTNER_VX) + 4; c.vy = Math.min(48, 24 * boost()); c.ground = false;
           S.partners++; if (S.partners >= 2) unlock('bros');
-          SFX.punch(); buzz(40); cam.shake = 0.25; if (it.cat) { if (!S.helpers.includes(it.cat.name)) S.helpers.push(it.cat.name); comic(`👊 ${it.cat.name}的神隊友貓拳！`, `${it.cat.name}還在日日暖暖等家`); } else comic('👊 神隊友貓拳！', '貓窩夥伴幫你補滿高度');
+          SFX.punch(); buzz(40); cam.shake = 0.25; if (it.cat) { if (!S.helpers.includes(it.cat.name)) S.helpers.push(it.cat.name); comic(`👊 ${it.cat.name}的神隊友貓拳！`, pLine(it.cat)); } else comic('👊 神隊友貓拳！', '貓窩夥伴幫你補滿高度');
         } break;
       case 'updraft':
         if (dx < 1.5 && c.y < 16) { c.vy = Math.min(22, c.vy + 70 / 60); c.ground = false; }
@@ -971,6 +971,9 @@ function drawArt(k, p, cy) {   // 畫在目前原點：底部貼地（cy 給了�
 }
 
 // 貓窩夥伴：每次出場隨機抽一隻等家中的貓（data/partners.js），用到才載圖；圖還沒載好先用 🐱 頂著
+// 夥伴加註（tools/做夥伴.py 的 NOTE，照擼貓拆彈：不拿掉、只註明）：shop＝去當店貓、angel＝彩虹橋小天使
+const pTag = c => c.note === 'shop' ? `${c.name}・店貓` : c.note === 'angel' ? `🌈 ${c.name}` : c.name;
+const pLine = c => c.note === 'shop' ? `${c.name}現在是店貓，還是趕來幫忙！` : c.note === 'angel' ? `${c.name}從彩虹橋趕來幫忙，永遠是日日暖暖的一份子` : `${c.name}還在日日暖暖等家`;
 const PLIST = (typeof PARTNERS !== 'undefined' && Array.isArray(PARTNERS)) ? PARTNERS.filter(c => c && /^[a-z0-9]+$/.test(c.id) && c.name) : [];
 const PIMG = {};
 let lastPartner = '';
@@ -1308,9 +1311,9 @@ function drawItem(it) {
         const im = PIMG[it.cat.id], h = 1.25 * p, w = h * im.width / im.height;
         ctx.drawImage(im, -w / 2, -h - 0.04 * p, w, h);
         ctx.font = `900 ${Math.max(10, 0.24 * p)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        const tw = ctx.measureText(it.cat.name).width + 0.2 * p, ty = -h - 0.26 * p;
+        const tag = pTag(it.cat), tw = ctx.measureText(tag).width + 0.2 * p, ty = -h - 0.26 * p;
         ctx.fillStyle = 'rgba(59,36,20,.85)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-tw / 2, ty - 0.17 * p, tw, 0.34 * p, 0.17 * p) : ctx.rect(-tw / 2, ty - 0.17 * p, tw, 0.34 * p); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.fillText(it.cat.name, 0, ty + 1);
+        ctx.fillStyle = '#fff'; ctx.fillText(tag, 0, ty + 1);
       } else emoji('🐱', 0, -0.62 * p, 0.95 * p);
       if (it.punchT > 0) emoji('👊', 0.55 * p, -0.75 * p, 0.7 * p);
       break;
