@@ -186,7 +186,7 @@ h1 small{display:block;font-size:19px;color:var(--ink)}
       <div class="best0" id="best0"></div>
       <button class="btn" type="button" id="startBtn">🦶 開始蹬牆</button>
       <div class="row"><button class="chip" type="button" id="wallBtn0">🏆 成就牆 <span class="wallN"></span></button><a class="chip follow" href="https://www.threads.com/@maowo_ayi" target="_blank" rel="noopener">🧵 追蹤開發志工 Threads</a></div>
-      <a class="real" href="https://catwarmhouse.org/cat/panmao.html" target="_blank" rel="noopener">胖毛是日日暖暖中途貓窩的真貓 → <b>認識胖毛 ↗</b></a>
+      <a class="real" href="https://catwarmhouse.org/cats.html" target="_blank" rel="noopener">🌈 胖毛是日日暖暖中途貓窩的真貓，已經去彩虹橋當小天使了 → <b>認識還在等家的夥伴 ↗</b></a>
       <nav class="cw-links" aria-label="日日暖暖中途貓窩"><a href="https://catwarmhouse.org/" target="_blank" rel="noopener">🏠 貓窩官網</a><a href="https://catwarmhouse.org/games.html" target="_blank" rel="noopener">🎮 更多貓窩小遊戲</a><a href="https://www.instagram.com/maowo_ayi/" target="_blank" rel="noopener">📷 開發志工 IG</a><a href="https://www.threads.com/@maowo_ayi" target="_blank" rel="noopener">🧵 開發志工 Threads</a></nav>
     </div>
   </section>
@@ -202,13 +202,13 @@ h1 small{display:block;font-size:19px;color:var(--ink)}
           <div class="mc-stats"><div id="rDist"></div><div id="rKmh"></div><div class="newrec" id="rNew" hidden>🎉 新紀錄！</div></div></div>
         <div class="mc-cause"><b>本局結局</b><span id="rCause"></span></div>
         <div class="mc-badges" id="rBadges"></div>
-        <div class="mc-slogan">這發飛彈你飛了幾公尺？<br>胖毛還在日日暖暖等家求收編～</div>
+        <div class="mc-slogan">這發飛彈你飛了幾公尺？<br>🌈 胖毛已經是彩虹橋小天使，謝謝你陪牠再飛一次～</div>
         <div class="mc-count" id="rHelpRow" hidden>👊 今天出拳相挺：<b id="rHelp"></b></div>
         <div class="mc-count">🦶 這是你的第 <b id="rMine">1</b> 發<span id="rGlobal" hidden>・全網累計 <b id="rGlobalN">0</b> 發</span></div>
         <div class="mc-foot">🧵 追蹤開發志工 @maowo_ayi</div>
       </div>
       <button class="btn" type="button" id="againBtn">🦶 再蹬一次</button>
-      <a class="btn ghost" id="meetBtn" href="https://catwarmhouse.org/cat/panmao.html" target="_blank" rel="noopener">🐾 去貓窩看胖毛</a>
+      <a class="btn ghost" id="meetBtn" href="https://catwarmhouse.org/cats.html" target="_blank" rel="noopener">🐾 認識還在等家的貓</a>
       <div class="row"><button class="chip" type="button" id="wallBtnR">🏆 成就牆 <span class="wallN"></span></button><a class="chip follow" id="thBtn" target="_blank" rel="noopener">🧵 帶戰績去 Threads</a></div>
       <nav class="cw-links" aria-label="日日暖暖中途貓窩"><a href="https://catwarmhouse.org/" target="_blank" rel="noopener">🏠 貓窩官網</a><a href="https://catwarmhouse.org/games.html" target="_blank" rel="noopener">🎮 更多貓窩小遊戲</a><a href="https://www.instagram.com/maowo_ayi/" target="_blank" rel="noopener">📷 開發志工 IG</a><a href="https://www.threads.com/@maowo_ayi" target="_blank" rel="noopener">🧵 開發志工 Threads</a></nav>
     </div>
@@ -853,7 +853,7 @@ function showResult() {
     a.textContent = pTag(c) + ' ↗'; hEl.append(a);
   });
   const hNames = S.helpers.map(c => c.name), hWait = S.helpers.filter(c => !c.note).map(c => c.name);
-  const text = `我在《胖毛飛彈：蹬牆大作戰》把胖毛蹬了 ${fmtM(m)} 公尺、最高體感時速 ${Math.round(S.maxKmh)} km/h，解鎖稱號【${z.name}】！${hNames.length ? hNames.join('、') + '也出拳相挺，' : ''}胖毛${hWait.length ? (hWait.length > 1 ? `和${hWait.join('、')}都` : `和${hWait[0]}都`) : ''}還在日日暖暖中途貓窩等家🏠 你能蹬多遠👇 ${url}\n#胖毛飛彈 @maowo_ayi`;
+  const text = `我在《胖毛飛彈：蹬牆大作戰》把胖毛蹬了 ${fmtM(m)} 公尺、最高體感時速 ${Math.round(S.maxKmh)} km/h，解鎖稱號【${z.name}】！${hNames.length ? hNames.join('、') + '也出拳相挺，' : ''}${hWait.length ? `${hWait.join('、')}還在日日暖暖中途貓窩等家🏠 ` : ''}🌈 胖毛已經是彩虹橋小天使，永遠是日日暖暖的一份子。你能蹬多遠👇 ${url}\n#胖毛飛彈 @maowo_ayi`;
   $('thBtn').href = 'https://www.threads.net/intent/post?text=' + encodeURIComponent(text);
   syncWallN(); syncHud(true);
   $('hud').hidden = true; $('resultScr').hidden = false; $('resultScr').scrollTop = 0;
